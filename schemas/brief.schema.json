@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pack research brief",
+  "type": "object",
+  "required": ["id", "title", "status", "bug_class", "affected", "fixed_in", "claims", "applicability"],
+  "properties": {
+    "id": {"type": "string"},
+    "ghsa": {"type": "string"},
+    "title": {"type": "string"},
+    "status": {"enum": ["early-analysis", "reviewed", "updated"]},
+    "bug_class": {"type": "string"},
+    "ecosystem": {"type": "string"},
+    "package": {"type": "string"},
+    "affected": {"type": "string"},
+    "fixed_in": {"type": ["string", "null"]},
+    "claims": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "source", "quote"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^C[0-9]+$"},
+          "text": {"type": "string"},
+          "source": {"type": "string", "description": "file name inside sources/"},
+          "quote": {"type": "string", "minLength": 8, "description": "exact substring of the source file"},
+          "risk": {"enum": ["low", "high"], "description": "high = numbers, dates, named victims, attribution: shown to the human at Checkpoint B"}
+        }
+      }
+    },
+    "root_cause": {"type": "string"},
+    "vectors": {"type": "array", "items": {"type": "string"}},
+    "fix_history": {"type": "array", "items": {"type": "string"}},
+    "applicability": {
+      "type": "object",
+      "required": ["preconditions", "default_config_exploitable"],
+      "properties": {
+        "preconditions": {"type": "array", "items": {"type": "string"}},
+        "default_config_exploitable": {"type": ["boolean", "string"]},
+        "check_exposure": {"type": "array", "items": {"type": "string"}},
+        "limits": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "open_questions": {"type": "array", "items": {"type": "string"}}
+  }
+}

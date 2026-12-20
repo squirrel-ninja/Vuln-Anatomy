@@ -40,5 +40,14 @@
     "started": "2026-12-20T21:29:57+00:00",
     "result": "pass",
     "seconds": 7.7
+  },
+  {
+    "stage": "lint",
+    "pack": "CVE-2026-133968",
+    "started": "2026-12-20T21:32:00+00:00",
+    "errors": 0,
+    "warnings": 0,
+    "result": "pass",
+    "seconds": 0.0
   }
 ]
