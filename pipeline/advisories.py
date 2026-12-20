@@ -105,6 +105,7 @@ def load(since: date, until: date | None = None, ecosystems: set[str] = ECOSYSTE
 
 
 def get(ghsa_id: str, around: date | None = None) -> Advisory:
+    """Find an advisory; `around` is its publish date if known (defaults to the last two months)."""
     around = around or date.today()
     root = sync(around - timedelta(days=62), around)
     hits = list((root / "advisories" / "github-reviewed").glob(f"*/*/{ghsa_id}/{ghsa_id}.json"))

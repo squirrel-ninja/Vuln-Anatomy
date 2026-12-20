@@ -98,7 +98,13 @@ def main() -> None:
     ap.add_argument("--run", default=None)
     a = ap.parse_args()
     with metrics.stage(a.run, "research", a.ghsa):
-        adv = get(a.ghsa)
+        known = next((y for y in ROOT.glob("packs/*/sources/index.yaml")
+                      if yaml.safe_load(y.read_text())["advisory"]["id"] == a.ghsa), None)
+        around = None
+        if known:
+            from datetime import date as _d
+            around = _d.fromisoformat(yaml.safe_load(known.read_text())["advisory"]["published"]) + __import__("datetime").timedelta(days=31)
+        adv = get(a.ghsa, around)
         src = ROOT / "packs" / adv.pack_id / "sources"
         src.mkdir(parents=True, exist_ok=True)
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")

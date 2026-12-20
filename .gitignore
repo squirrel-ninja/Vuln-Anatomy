@@ -11,3 +11,4 @@ runs/*/tmp/
 # Third-party source copies are re-fetchable and may be copyrighted: keep only the index + advisory data
 packs/*/sources/ref-*.txt
 packs/*/sources/patch-*.diff
+.vendor/

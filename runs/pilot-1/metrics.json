@@ -49,5 +49,12 @@
     "warnings": 0,
     "result": "pass",
     "seconds": 0.0
+  },
+  {
+    "stage": "prove",
+    "pack": "CVE-2026-133968",
+    "started": "2026-12-20T21:51:38+00:00",
+    "result": "pass",
+    "seconds": 0.2
   }
 ]

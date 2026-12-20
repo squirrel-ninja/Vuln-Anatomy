@@ -1,0 +1,39 @@
+name: prove
+# Rebuilds every lab, attacks it, proves each detection rule, and re-verifies every quoted claim.
+# Runs with a read-only token and no secrets, including on pull requests.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpango1.0-dev pkg-config
+          pip install -q -r requirements.txt
+      - name: Fetch sources for every brief (copies are not committed)
+        run: |
+          for b in packs/*/brief.yaml; do
+            ghsa=$(python -c "import yaml,sys; print(yaml.safe_load(open('$b'))['ghsa'])")
+            python -m pipeline.research "$ghsa"
+          done
+      - name: Lint packs (quotes, policy, slop)
+        run: for p in packs/*/; do [ -f "$p/brief.yaml" ] && python -m pipeline.lint "$p"; done
+      - name: Run labs (build, attack, capture)
+        run: for r in labs/*/run.sh; do sh "$r"; done
+      - name: Prove detection rules
+        run: python -m pipeline.prove
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-captures
+          path: labs/*/capture/ci/
