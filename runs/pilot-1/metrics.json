@@ -56,5 +56,29 @@
     "started": "2026-12-20T21:51:38+00:00",
     "result": "pass",
     "seconds": 0.2
+  },
+  {
+    "stage": "brief",
+    "pack": "CVE-2026-133968",
+    "seconds": 900.0,
+    "result": "pass",
+    "who": "claude",
+    "recorded": "2026-12-20T21:59:36+00:00"
+  },
+  {
+    "stage": "lab-build-and-exploit",
+    "pack": "CVE-2026-133968",
+    "seconds": 1500.0,
+    "result": "pass (dependency pinning took most of the time)",
+    "who": "claude",
+    "recorded": "2026-12-20T21:59:36+00:00"
+  },
+  {
+    "stage": "ci-prove",
+    "pack": "CVE-2026-133968",
+    "seconds": 288.0,
+    "result": "pass",
+    "who": "ci",
+    "recorded": "2026-12-20T21:59:36+00:00"
   }
 ]
