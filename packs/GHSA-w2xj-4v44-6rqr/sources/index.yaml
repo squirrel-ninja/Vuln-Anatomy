@@ -1,0 +1,82 @@
+advisory:
+  id: GHSA-w2xj-4v44-6rqr
+  pack_id: GHSA-w2xj-4v44-6rqr
+  cve: null
+  published: '2026-12-18'
+  severity: HIGH
+  cwes:
+  - CWE-22
+  - CWE-73
+  packages:
+  - getplumber/plumber
+  - github.com/getplumber/plumber
+  affected:
+  - package:
+      ecosystem: GitHub Actions
+      name: getplumber/plumber
+    ranges:
+    - type: ECOSYSTEM
+      events:
+      - introduced: '0'
+      - fixed: 0.3.87
+    database_specific:
+      last_known_affected_version_range: <= 0.3.86
+  - package:
+      ecosystem: Go
+      name: github.com/getplumber/plumber
+    ranges:
+    - type: ECOSYSTEM
+      events:
+      - introduced: '0'
+      - fixed: 0.3.87
+    database_specific:
+      last_known_affected_version_range: <= 0.3.86
+  severity_vectors:
+  - type: CVSS_V3
+    score: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H
+sources:
+- file: advisory.json
+  url: https://github.com/advisories/GHSA-w2xj-4v44-6rqr
+  status: ok
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: advisory
+- file: advisory.md
+  url: https://github.com/advisories/GHSA-w2xj-4v44-6rqr
+  status: ok
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: advisory
+- file: null
+  url: https://github.com/getplumber/plumber/security/advisories/GHSA-w2xj-4v44-6rqr
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: ref
+- file: patch-729e25937f01.diff
+  url: https://github.com/getplumber/plumber/commit/729e25937f01a417444b7d00f946bfa046c2d6e1
+  status: ok
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: patch
+- file: patch-e41475ec20b1.diff
+  url: https://github.com/getplumber/plumber/commit/e41475ec20b10ff7e48dfc3010d5877d97a3dc3e
+  status: ok
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: patch
+- file: patch-ef9c2751f985.diff
+  url: https://github.com/getplumber/plumber/commit/ef9c2751f9853831e8b208e6cf9e2df1fc7d076f
+  status: ok
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: patch
+- file: null
+  url: https://github.com/getplumber/plumber
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: ref
+- file: null
+  url: https://github.com/getplumber/plumber/releases/tag/v0.3.86
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: ref
+- file: null
+  url: https://github.com/getplumber/plumber/releases/tag/v0.3.87
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-20T21:29:55+00:00'
+  kind: ref

@@ -1,0 +1,8 @@
+manim==0.22.1
+pysigma==2.5.0
+pysigma-backend-splunk
+pysigma-backend-elasticsearch
+pysigma-backend-microsoft365defender
+pyyaml
+requests
+jsonschema
