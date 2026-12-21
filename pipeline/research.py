@@ -81,7 +81,15 @@ def enrich(cve: str | None, src: Path, now: str) -> list[dict]:
         out.append({"file": "kev.json", "url": KEV_FEED, "status": "ok", "fetched": now, "kind": "kev"})
     except Exception as e:  # noqa: BLE001
         out.append({"file": None, "url": KEV_FEED, "status": f"failed: {type(e).__name__}", "fetched": now, "kind": "kev"})
+    # EPSS changes every day. Once a pack has a snapshot, keep fetching that same day's score so claims quoting it
+    # stay verifiable; delete epss.json to take a fresh one.
     epss_url = f"https://api.first.org/data/v1/epss?cve={cve}"
+    try:
+        old = __import__("json").loads((src / "epss.json").read_text())["data"][0]["date"]
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", old):
+            epss_url += f"&date={old}"
+    except Exception:  # noqa: BLE001  (no snapshot yet, or an unreadable one)
+        pass
     try:
         r = requests.get(epss_url, timeout=20)
         (src / "epss.json").write_text(r.text)
