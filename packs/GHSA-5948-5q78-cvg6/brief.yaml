@@ -1,0 +1,171 @@
+id: GHSA-5948-5q78-cvg6
+ghsa: GHSA-5948-5q78-cvg6
+title: "pretalx: a speaker's proposal runs JavaScript in the organiser's browser (htmx gadget + uploaded .js)"
+status: early-analysis
+bug_class: stored-xss / sanitiser-gadget + csp-bypass-via-upload
+ecosystem: PyPI
+package: pretalx
+affected: "< 2026.2.0"
+fixed_in: "2026.2.0"
+
+claims:
+  - id: C1
+    text: "Several stored XSS issues let one pretalx user run JavaScript in the browser of another user viewing the organiser backend."
+    source: advisory.md
+    quote: "Several stored cross-site scripting (XSS) issues let one pretalx user execute JavaScript in the browser of another user viewing the organiser backend."
+  - id: C2
+    text: "Class A attacker: an unprivileged, self-registered speaker; victim: an organiser or reviewer who later views the proposal."
+    source: advisory.md
+    quote: "A proposal submitter (an unprivileged, self-registered speaker) was able to store HTML in a proposal that executes JavaScript in the browser of an organiser or reviewer who later viewed that proposal."
+  - id: C3
+    text: "The organiser-side Markdown preview sanitised proposal content in the browser with DOMPurify's default configuration, which keeps data-* attributes."
+    source: advisory.md
+    quote: "The organiser-side Markdown preview sanitised proposal content client-side with DOMPurify in its default configuration, which keeps `data-*` attributes."
+  - id: C4
+    text: "htmx is loaded in the organiser backend, so a stored data-hx-get / data-hx-trigger gadget survived and htmx fetched attacker-chosen URLs and swapped them in as HTML."
+    source: advisory.md
+    quote: "htmx is loaded in the organiser backend, so a stored `data-hx-get` / `data-hx-trigger` gadget survived sanitisation and htmx fetched attacker-chosen URLs and swapped their body into the DOM as HTML."
+  - id: C5
+    text: "Before the fix, the Resources field accepted any file type, including files served from the pretalx origin with a JavaScript content type."
+    source: advisory.md
+    quote: "In affected versions, the \"Resources\" field accepted uploads of any type, including files that are served from the pretalx origin with a JavaScript content type."
+  - id: C6
+    text: "With script-src 'self', such a file runs when referenced as <script src>, so any HTML injection becomes arbitrary JavaScript."
+    source: advisory.md
+    quote: "With `script-src 'self'`, such a file executes when referenced as a `<script src>`, turning any HTML injection into arbitrary JavaScript execution."
+  - id: C7
+    text: "Together the two allowed full script execution in an authenticated organiser session."
+    source: advisory.md
+    quote: "Together these allowed full script execution in an authenticated organiser session."
+  - id: C8
+    text: "Class B needs organiser/team access with at least the event-settings permission; it matters most on multi-tenant hosts and mixed-privilege teams."
+    source: advisory.md
+    quote: "The vulnerabilities in this category require the attacker to already hold organiser / team access to the event (with at least the event-settings permission), so they matter most on multi-tenant hosts and for teams with mixed privilege levels."
+  - id: C9
+    text: "Class B issue III: a custom CfP field help text was rendered without sanitisation."
+    source: advisory.md
+    quote: "A custom help text configured for a CfP field in the CfP editor was rendered without sanitisation, so stored HTML ran in the browser of other organisers viewing the editor."
+  - id: C10
+    text: "Class B issue IV: the organiser email address was put into a mailto: link without escaping."
+    source: advisory.md
+    quote: "The event's organiser email address was interpolated into a `mailto:` link in the CfP settings help text without escaping"
+  - id: C11
+    text: "Fixed in v2026.2.0; earlier versions are vulnerable."
+    source: advisory.md
+    quote: "These vulnerabilities are patched in v2026.2.0, versions before v2026.2.0 are considered vulnerable."
+  - id: C12
+    text: "The severity follows case I, the DOMPurify bypass."
+    source: advisory.md
+    quote: "The severity was assessed following case *I* (the largest and most severe vulnerability of this bundle)."
+  - id: C13
+    text: "Reported by Aikido Security."
+    source: advisory.md
+    quote: "Reported by Aikido Security (aikido.dev)."
+  - id: C14
+    text: "Fix 1: DOMPurify is now called with ALLOW_DATA_ATTR set to false in the Markdown preview."
+    source: patch-828d31a6f99c.diff
+    quote: "const purifyOptions = { ALLOW_DATA_ATTR: false }"
+    risk: low
+  - id: C15
+    text: "The same option was added to the public schedule frontend's Markdown rendering."
+    source: patch-828d31a6f99c.diff
+    quote: "return DOMPurify.sanitize(rendered, { ALLOW_DATA_ATTR: false })"
+  - id: C16
+    text: "The sanitiser fix commit is dated 3 July 2026."
+    source: patch-828d31a6f99c.diff
+    quote: "Date:   Fri Jul 3 13:31:24 2026 +0200"
+    risk: high
+  - id: C17
+    text: "Fix 2: file uploads and proposal attachments are restricted to a safe set of types."
+    source: patch-87e23ae61118.diff
+    quote: "File uploads and proposal attachments are now restricted to a safe set of file types."
+  - id: C18
+    text: "The allow-lists exist so uploads are never served same-origin as text/html, image/svg+xml and similar, which would enable XSS."
+    source: patch-87e23ae61118.diff
+    quote: "types keeps user-uploaded files from being served same-origin as text/html,"
+  - id: C19
+    text: "The upload restriction commit is dated 5 July 2026."
+    source: patch-87e23ae61118.diff
+    quote: "Date:   Sun Jul 5 23:24:58 2026 +0200"
+    risk: high
+  - id: C20
+    text: "Admin hardening: serve /media/ as attachments with X-Content-Type-Options: nosniff."
+    source: patch-828d31a6f99c.diff
+    quote: "as attachments (``Content-Disposition: attachment``) and with the"
+  - id: C21
+    text: "Admins should also force a harmless Content-Type such as text/plain for dangerous uploads; a fixed non-executable type for all of /media/ is the simplest safe option."
+    source: patch-828d31a6f99c.diff
+    quote: "Serving all of ``/media/`` with a fixed non-executable ``Content-Type``"
+  - id: C22
+    text: "Class B fix: the help text now goes through rich_text, and the email is built with format_html."
+    source: patch-26421ef5e0f6.diff
+    quote: "form_field.help_text = rich_text(str(custom_help_text))"
+  - id: C23
+    text: "GitHub rates the advisory HIGH with CWE-79 and CWE-434; published 18 December 2026."
+    source: advisory.json
+    quote: "\"published\": \"2026-12-18T17:39:45Z\""
+    risk: high
+  - id: C24
+    text: "CVSS vector: network, low complexity, low privileges, user interaction, scope changed, high confidentiality and integrity impact."
+    source: advisory.json
+    quote: "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:N"
+  - id: C25
+    text: "Lab, 2026.1.2: the organiser only opened the proposal and our harmless script ran in that session."
+    source: lab-run.txt
+    quote: "[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title=\"LAB PROOF: script ran in organiser view\""
+  - id: C26
+    text: "Lab: the organiser bot never clicks the Preview tab; the hidden preview is rendered on page load."
+    source: lab-run.txt
+    quote: "The organiser bot only opens the proposal page; it never clicks the Preview tab."
+  - id: C27
+    text: "Lab, 2026.2.0: the .js upload is refused with an allow-list error."
+    source: lab-run.txt
+    quote: "This filetype (.js) is not allowed, it has to be one of the following:"
+  - id: C28
+    text: "Lab, 2026.2.0: with the gadget stored alone, no data-hx-get element reaches the organiser's DOM."
+    source: lab-run.txt
+    quote: "[organiser] data-hx-get elements in DOM: 0"
+  - id: C29
+    text: "Lab, 2026.1.2: with the gadget alone (no upload), htmx still swapped an attacker-chosen page into the DOM (the page title changed); without the .js, no script ran."
+    source: lab-run.txt
+    quote: "[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title=\"LabCon :: pretalx\""
+
+root_cause: >
+  Two separately reasonable decisions combined into one bug. The Markdown preview trusted DOMPurify's
+  defaults [C3], but in a page that loads htmx, data-hx-* attributes are instructions, not decoration [C4].
+  The CSP `script-src 'self'` trusted everything served from the pretalx origin [C6], but speakers could put
+  any file there through the Resources field [C5]. Gadget + same-origin script = full JS in the organiser
+  session [C7]. In our lab the organiser did not even need to click Preview [C25][C26].
+
+vectors:
+  - "Proposal abstract/description/notes rendered by the organiser Markdown preview [C3][C4] (lab-tested: abstract)"
+  - "Public schedule frontend Markdown rendering received the same sanitiser option [C15] (not lab-tested)"
+  - "Any other upload served same-origin with an executable type, not only Resources [C17][C18] (not lab-tested)"
+  - "Class B: CfP field help text [C9] and organiser email [C10], organiser-to-organiser only [C8] (not lab-tested)"
+
+fix_history:
+  - "3 Jul 2026: DOMPurify ALLOW_DATA_ATTR false in the preview and schedule [C14][C15][C16]; /media/ hardening docs [C20][C21]"
+  - "3 Jul 2026: Class B help text and email escaping [C22]"
+  - "5 Jul 2026: upload type allow-lists [C17][C19]"
+  - "18 Dec 2026: advisory published, fixed in 2026.2.0 [C11][C23]"
+
+applicability:
+  default_config_exploitable: "partly: the htmx gadget in the abstract needs no special settings [C29]; the script step needs an upload field. The lab turns the CfP Resources field on (pretalx's field default is `do_not_ask`); whether speakers can still upload with that default was not tested"
+  preconditions:
+    - "pretalx < 2026.2.0 [C11]"
+    - "Attacker can create a speaker account and a proposal (self-registration on an open CfP) [C2]"
+    - "For script execution: an upload field that keeps an executable type and is served from the pretalx origin [C5][C6]"
+    - "An organiser or reviewer opens the proposal in the backend [C2][C25]"
+  check_exposure:
+    - "pip show pretalx (or the container image tag): below 2026.2.0 means affected [C11]"
+    - "Run catch/hunt.sql on a read-only copy of the database: proposals with hx- attributes, resources with .js/.html/.svg names"
+    - "Check how the reverse proxy serves /media/: Content-Disposition attachment, nosniff, fixed Content-Type [C20][C21]"
+  limits:
+    - "Lab covers Class A with the abstract field and the Resources upload; Class B and the schedule frontend were not reproduced"
+    - "Lab uses Django runserver with debug=True to serve /media/; a production reverse proxy with the hardening in [C21] blocks the script step even on old versions (not lab-tested)"
+    - "Detection sees the organiser's browser fetching the uploaded file, not the upload itself"
+
+open_questions:
+  - "When was 2026.2.0 released? The fixes are dated July 2026 [C16][C19]; the advisory is from December [C23]. Why the gap?"
+  - "Was the public schedule frontend reachable with the same gadget for anonymous visitors? The patch touches it [C15], the advisory does not say."
+  - "Is the htmx-only swap [C29] useful to an attacker on hardened /media/ setups (for example UI redressing inside the organiser page)?"

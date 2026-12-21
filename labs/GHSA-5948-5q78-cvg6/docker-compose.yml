@@ -1,0 +1,23 @@
+# Lab for GHSA-5948-5q78-cvg6. Internal network only: nothing is reachable from outside, no ports published.
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    networks: [lab]
+  pretalx-vulnerable:
+    build: {context: ., args: {PY: "3.12", VERSION: "2026.1.2"}}
+    environment: {LAB_URL: "http://pretalx-vulnerable:8000", LAB_REDIS_DB: "0"}
+    depends_on: [redis]
+    networks: [lab]
+  pretalx-patched:
+    build: {context: ., args: {PY: "3.13", VERSION: "2026.2.0"}}
+    environment: {LAB_URL: "http://pretalx-patched:8000", LAB_REDIS_DB: "1"}
+    depends_on: [redis]
+    networks: [lab]
+  attacker:
+    build: {context: ., dockerfile: Dockerfile.attacker}
+    profiles: [attack]
+    networks: [lab]
+networks:
+  lab:
+    internal: true

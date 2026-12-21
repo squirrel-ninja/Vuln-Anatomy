@@ -103,5 +103,45 @@
     "warnings": 0,
     "result": "pass",
     "seconds": 0.0
+  },
+  {
+    "stage": "research",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 60.0,
+    "result": "pass",
+    "who": "claude",
+    "recorded": "2026-12-21T06:24:21+00:00"
+  },
+  {
+    "stage": "brief",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 1200.0,
+    "result": "pass",
+    "who": "claude",
+    "recorded": "2026-12-21T06:24:21+00:00"
+  },
+  {
+    "stage": "lab-build-and-exploit",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 2700.0,
+    "result": "pass",
+    "who": "claude",
+    "recorded": "2026-12-21T06:24:21+00:00"
+  },
+  {
+    "stage": "catch",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 600.0,
+    "result": "pass",
+    "who": "claude",
+    "recorded": "2026-12-21T06:24:21+00:00"
+  },
+  {
+    "stage": "note",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 0.0,
+    "result": "lab: two-version install (py3.12/py3.13) + Redis requirement in 2026.2.0 + API moves between versions cost most of the time",
+    "who": "claude",
+    "recorded": "2026-12-21T06:24:21+00:00"
   }
 ]

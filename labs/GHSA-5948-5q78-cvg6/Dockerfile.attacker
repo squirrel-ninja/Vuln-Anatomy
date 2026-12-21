@@ -1,0 +1,8 @@
+# Lab client: our exploit + benign traffic (Python requests) and the organiser bot (Playwright Chromium).
+FROM mcr.microsoft.com/playwright:v1.63.0-noble
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-requests && rm -rf /var/lib/apt/lists/*
+WORKDIR /lab
+RUN npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.63.0
+COPY exploit.py benign.py organiser_bot.js steps.sh /lab/
+COPY payload /lab/payload
+ENV NODE_PATH=/lab/node_modules PY=python3

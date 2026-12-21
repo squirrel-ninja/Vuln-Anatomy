@@ -1,0 +1,1 @@
+cs-method:GET AND cs-uri-stem:/.*(\/media\/[^\/]+\/submissions\/[^\/]+\/resources\/[^\/]+\.(js|mjs|html?|xhtml|svg|xml))/ AND sc-status:200

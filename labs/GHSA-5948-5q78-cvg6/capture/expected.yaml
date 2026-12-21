@@ -1,0 +1,19 @@
+rule: packs/GHSA-5948-5q78-cvg6/catch/rule.yml
+# captures: pretalx runserver access logs (*.log) converted to webserver events (*.jsonl) by pipeline.access2events
+must_alert:
+  exploit-vulnerable.jsonl: {min_hits: 2}   # organiser browser fetches the uploaded .html, then the .js
+  ci/exploit-vulnerable.jsonl: {min_hits: 2, optional: true}
+must_not_alert:
+  - exploit-patched.jsonl     # 2026.2.0 rejects the .js upload; nothing executable is served
+  - benign-vulnerable.jsonl   # PDF/PNG/TXT/CSV resources uploaded and downloaded, backend browsing
+  - benign-patched.jsonl
+  - ci/exploit-patched.jsonl
+  - ci/benign-vulnerable.jsonl
+  - ci/benign-patched.jsonl
+tested_variants:
+  - "htmx gadget with data-hx-get + data-hx-trigger=load in the proposal abstract, .html fragment + .js resource"
+not_covered:
+  - "The upload itself: the access log shows a POST to the proposal, not the file type. Use catch/hunt.sql"
+  - "Gadget pointing to a resource whose name has no executable extension, served with a sniffed type"
+  - "Class B (organiser to organiser: CfP help text, organiser email): no file fetch to observe"
+  - "Installs that serve /media/ from a CDN or object store whose logs are not collected"

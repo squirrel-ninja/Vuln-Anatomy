@@ -1,0 +1,2 @@
+"cs-method"="GET" "sc-status"="200"
+| regex cs-uri-stem="/media/[^/]+/submissions/[^/]+/resources/[^/]+\\.(js|mjs|html?|xhtml|svg|xml)$"

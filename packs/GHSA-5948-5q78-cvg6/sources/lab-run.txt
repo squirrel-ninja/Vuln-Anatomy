@@ -1,0 +1,74 @@
+# Vulnerability Anatomy lab run (our own observation, not a third-party source)
+# date: 2026-12-21; lab: labs/GHSA-5948-5q78-cvg6; pretalx 2026.1.2 (vulnerable) vs 2026.2.0 (fixed)
+# The organiser bot only opens the proposal page; it never clicks the Preview tab.
+
+== pretalx 2026.1.2
+[speaker] upload slides.pdf -> 200
+[speaker] upload diagram.png -> 200
+[speaker] upload notes.txt -> 200
+[speaker] upload data.csv -> 200
+[organiser] GET /orga/ -> 200
+[organiser] GET /orga/event/labcon/ -> 200
+[organiser] GET /orga/event/labcon/submissions/ -> 200
+[organiser] GET /orga/event/labcon/submissions/BENIGN/ -> 200
+[organiser] GET /orga/event/labcon/speakers/ -> 200
+[organiser] GET /orga/event/labcon/cfp/text -> 200
+[organiser] GET /orga/event/labcon/schedule/ -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/data_i6QyZjX.csv -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/diagr_dFtyFys.png -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/notes_a1mZrZg.txt -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/slide_gtlNyGj.pdf -> 200
+[organiser] opened /orga/event/labcon/submissions/BENIGN/ title="Benign talk :: LabCon :: pretalx"
+[organiser] data-hx-get elements in DOM: 0
+[organiser] media requests: []
+RESULT: no script execution
+[speaker] login -> 200 /labcon/me/submissions/
+[speaker] upload slides.js -> 200; served at ['/media/labcon/submissions/XSSLAB/resources/slides_7C86YCu.js']
+[speaker] upload slides.html -> 200; served at ['/media/labcon/submissions/XSSLAB/resources/slid_Q0WjMCQ.html']
+[speaker] store gadget in abstract -> 200
+RESULT: payload stored; open the proposal as organiser (organiser_bot.js) to see if it runs
+[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title="LAB PROOF: script ran in organiser view"
+[organiser] data-hx-get elements in DOM: 1
+[organiser] media requests: ["/media/labcon/submissions/XSSLAB/resources/slid_Q0WjMCQ.html","/media/labcon/submissions/XSSLAB/resources/slides_7C86YCu.js"]
+RESULT: SCRIPT EXECUTED in organiser session
+[speaker] login -> 200 /labcon/me/submissions/
+[speaker] store gadget only -> 200
+[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title="LabCon :: pretalx"
+[organiser] data-hx-get elements in DOM: 1
+[organiser] media requests: []
+RESULT: no script execution
+
+== pretalx 2026.2.0
+[speaker] upload slides.pdf -> 200
+[speaker] upload diagram.png -> 200
+[speaker] upload notes.txt -> 200
+[speaker] upload data.csv -> 200
+[organiser] GET /orga/ -> 200
+[organiser] GET /orga/event/labcon/ -> 200
+[organiser] GET /orga/event/labcon/submissions/ -> 200
+[organiser] GET /orga/event/labcon/submissions/BENIGN/ -> 200
+[organiser] GET /orga/event/labcon/speakers/ -> 200
+[organiser] GET /orga/event/labcon/cfp/text -> 200
+[organiser] GET /orga/event/labcon/schedule/ -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/data_fRuY42g.csv -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/diagr_uapI2ig.png -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/notes_XzZ7uyi.txt -> 200
+[organiser] download /media/labcon/submissions/BENIGN/resources/slide_XNoK7Aq.pdf -> 200
+[organiser] opened /orga/event/labcon/submissions/BENIGN/ title="Benign talk :: LabCon :: pretalx"
+[organiser] data-hx-get elements in DOM: 0
+[organiser] media requests: []
+RESULT: no script execution
+[speaker] login -> 200 /labcon/me/submissions/
+[speaker] upload slides.js -> 200; served at NOT FOUND (upload rejected?)
+[speaker] server said: ['Please provide a link or upload a file!', 'This filetype (.js) is not allowed, it has to be one of the following: .png, .jpg, .jpeg, .gif, .webp, .bmp, .tif, .tiff, .pdf, .txt, .csv, .zip, .doc, .docx, .rtf, .ppt, .pptx, .xls, .xlsx, .odt, .od']
+RESULT: upload of executable resource rejected
+[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title="Lab talk :: LabCon :: pretalx"
+[organiser] data-hx-get elements in DOM: 0
+[organiser] media requests: []
+RESULT: no script execution
+[speaker] login -> 200 /labcon/me/submissions/
+[speaker] store gadget only -> 200
+[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title="Lab talk :: LabCon :: pretalx"
+[organiser] data-hx-get elements in DOM: 0
+[organiser] media requests: []
+RESULT: no script execution

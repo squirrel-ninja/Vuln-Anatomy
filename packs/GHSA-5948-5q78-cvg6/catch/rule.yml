@@ -1,0 +1,28 @@
+title: pretalx proposal resource with executable type fetched (GHSA-5948-5q78-cvg6)
+id: 5d0b7a3e-2f41-4c55-9a7e-6c1e2b8f9a10
+status: experimental
+description: |
+  Detects a browser fetching an uploaded proposal "Resource" that a browser can execute (JavaScript,
+  HTML, SVG, XML) from pretalx's own /media/ path. In pretalx before 2026.2.0 a speaker could upload such a file
+  and load it into an organiser's session through an htmx gadget in the proposal text (Class A of
+  GHSA-5948-5q78-cvg6). Validated in the Vulnerability Anatomy lab against pretalx 2026.1.2 (fires) and
+  2026.2.0 (silent).
+references:
+  - https://github.com/advisories/GHSA-5948-5q78-cvg6
+author: Vulnerability Anatomy
+date: 2026-12-21
+tags:
+  - attack.initial-access
+  - attack.t1189
+  - detection.emerging-threats
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-method: GET
+    cs-uri-stem|re: '/media/[^/]+/submissions/[^/]+/resources/[^/]+\.(js|mjs|html?|xhtml|svg|xml)$'
+    sc-status: '200'
+  condition: selection
+falsepositives:
+  - A speaker who legitimately uploaded HTML slides (for example a reveal.js deck) on a pre-2026.2.0 install; check the file before closing the alert.
+level: high
