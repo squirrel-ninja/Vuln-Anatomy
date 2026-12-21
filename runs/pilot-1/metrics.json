@@ -143,5 +143,21 @@
     "result": "lab: two-version install (py3.12/py3.13) + Redis requirement in 2026.2.0 + API moves between versions cost most of the time",
     "who": "claude",
     "recorded": "2026-12-21T06:24:21+00:00"
+  },
+  {
+    "stage": "ci-prove",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 509.0,
+    "result": "pass",
+    "who": "ci",
+    "recorded": "2026-12-21T07:14:47+00:00"
+  },
+  {
+    "stage": "ci-fix-loops",
+    "pack": "GHSA-5948-5q78-cvg6",
+    "seconds": 2400.0,
+    "result": "5 CI iterations: blocked source (403), npm at runtime, healthcheck host, redis client",
+    "who": "claude",
+    "recorded": "2026-12-21T07:14:47+00:00"
   }
 ]
