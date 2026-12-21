@@ -75,8 +75,10 @@ def block(st, i, body, w, h, accent=None):
     return VGroup(box, lab, body)
 
 
-def board(scene, st, decorate=None):
-    scene.camera.background_color = st.bg
+def board(scene, st, decorate=None, add=True):
+    """Build the beat; add it to the scene (stills) or just return the parts (animatics)."""
+    if add:
+        scene.camera.background_color = st.bg
     fw, v = config.frame_width, vertical()
     w = fw - 0.8 if v else (fw - 2.4) / 3
     h = 2.5 if v else 2.15
@@ -98,7 +100,9 @@ def board(scene, st, decorate=None):
                             color=st.attack, stroke_width=6, max_tip_length_to_length_ratio=0.4)
                       for a, b in [(blocks[0], blocks[1]), (blocks[1], blocks[2])]])
     behind, front = decorate(st, blocks, head) if decorate else ([], [])
-    scene.add(*behind, blocks, arrows, head, cap, tag, *front)
+    if add:
+        scene.add(*behind, blocks, arrows, head, cap, tag, *front)
+    return dict(behind=behind, blocks=blocks, arrows=arrows, head=head, cap=cap, tag=tag, front=front)
 
 
 # ---------------- A: Forensic Blueprint: engineering drawing, line work only ----------------
