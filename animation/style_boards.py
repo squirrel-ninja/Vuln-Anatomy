@@ -254,9 +254,9 @@ class CharacterSheet(Scene):
     def construct(self):
         st = NightShift
         self.camera.background_color = st.bg
-        chars = [(gremlin(), "Grub", "the attacker gremlin. Mischievous, never menacing.\nCarries the payload as a sticky note."),
-                 (analyst(), "Shift", "the on-call analyst. Tired, sharp, coffee.\nSays the detection line."),
-                 (patch_char(), "Pat", "the patch. Always running, often late.\nArrives in the Fix chapter.")]
+        chars = [(gremlin(), "The attacker", "Mischievous, never menacing.\nCarries the payload as a sticky note."),
+                 (analyst(), "The analyst", "Tired, sharp, coffee.\nSays the detection line."),
+                 (patch_char(), "The patch", "Always running, often late.\nArrives in the Fix chapter.")]
         cols = VGroup()
         for mob, name, desc in chars:
             mob.scale(1.4)
@@ -265,7 +265,7 @@ class CharacterSheet(Scene):
             cols.add(VGroup(mob, n, d).arrange(DOWN, buff=0.35))
         cols.arrange(RIGHT, buff=1.0, aligned_edge=DOWN)
         fit(cols, config.frame_width - 1)
-        head = Text("Running cast (original, ours)  ·  names are placeholders", font=st.mono_font, font_size=18,
+        head = Text("Running cast (original, ours)  ·  roles, unnamed at launch", font=st.mono_font, font_size=18,
                     color=st.attack).to_corner(UL, buff=0.4)
         rules = fit(Text("No hoodies, skulls or real logos  ·  attacker = orange, defender = teal (colour-blind safe pair)",
                          font=st.body_font, font_size=16, color=st.muted), config.frame_width - 1).to_edge(DOWN, buff=0.4)

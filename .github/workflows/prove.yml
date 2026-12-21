@@ -26,6 +26,8 @@ jobs:
             ghsa=$(python -c "import yaml,sys; print(yaml.safe_load(open('$b'))['ghsa'])")
             python -m pipeline.research "$ghsa"
           done
+      - name: Test the quality gates (anti-template checks)
+        run: python -m tests.test_novelty
       - name: Lint packs (quotes, policy, slop)
         run: for p in packs/*/; do if [ -f "$p/brief.yaml" ]; then python -m pipeline.lint "$p"; fi; done
       - name: Run labs (build, attack, capture)

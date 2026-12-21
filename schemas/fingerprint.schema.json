@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Episode fingerprint (packs/<ID>/creative/fingerprint.yaml)",
+  "description": "The creative choices of one episode, written by the creative stage from the concept the user picked. pipeline.novelty compares it with recent episodes so no two in a row share a template.",
+  "type": "object",
+  "required": ["episode", "hook_type", "opening_mode", "tech_layout", "motif", "switch_source", "cast", "structure"],
+  "additionalProperties": false,
+  "properties": {
+    "episode": {"type": "integer", "minimum": 1, "description": "Publish order; novelty compares with lower numbers"},
+    "hook_type": {"enum": ["cold-open", "analogy", "developer-pov", "timeline-race", "courtroom", "lab-first",
+                           "question", "myth-bust", "before-after", "one-line-diff"]},
+    "opening_mode": {"enum": ["story", "tech", "lab-footage"]},
+    "tech_layout": {"enum": ["flow-chain", "floor-plan", "timeline", "gauge", "circuit", "object-graph",
+                             "diff-focus", "sequence", "map", "split-compare"],
+                    "description": "The main tech-mode layout; it follows the bug's shape, never a fixed panel count"},
+    "motif": {"type": "string", "minLength": 3, "description": "Short slug of the visual metaphor, e.g. sticky-note-in-stack"},
+    "switch_source": {"enum": ["laptop", "ci-log", "whiteboard", "phone", "printed-report", "terminal", "monitor-wall",
+                               "hard-cut", "none"],
+                      "description": "What opens out into the blueprint at the story-to-tech switch"},
+    "cast": {"type": "array", "items": {"enum": ["attacker", "analyst", "patch"]}, "uniqueItems": true,
+             "description": "Roles that appear; [] is allowed and encouraged now and then"},
+    "structure": {"type": "array", "minItems": 4,
+                  "items": {"enum": ["hook", "context", "attacker-move", "root-cause", "lab", "detection", "fix",
+                                     "limits", "timeline", "take", "variants"]},
+                  "allOf": [{"contains": {"const": "root-cause"}}, {"contains": {"const": "detection"}},
+                            {"contains": {"const": "fix"}}],
+                  "description": "Beat order. Root cause, detection and fix are required; the rest and the order vary"}
+  }
+}

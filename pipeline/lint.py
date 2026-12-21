@@ -6,7 +6,8 @@ Checks:
   brief     brief.yaml matches the schema; every claim's quote is an exact substring of its source
   script    script.md / shorts/*.md cite only existing claims ([C1]); no filler phrases; detail density
   policy    titles, descriptions and scripts avoid attack-framing terms; required chapters present
-  novelty   the hook type differs from the previous episode; script isn't a near-duplicate of past ones
+  novelty   pipeline.novelty: creative fingerprint, title pattern and keyframes differ from recent episodes;
+            script isn't a near-duplicate of any past one
 """
 from __future__ import annotations
 
@@ -117,20 +118,13 @@ def check_text(name: str, text: str, claim_ids: set[str], r: Report, need_chapte
 
 
 def check_novelty(pack: Path, r: Report) -> None:
-    concept = pack / "creative" / "concept.md"
+    from . import novelty
+    novelty.check(pack, lambda m: r.err("novelty", m), lambda m: r.warn("novelty", m))
     script = pack / "script.md"
-    if not concept.exists() or not script.exists():
+    if not script.exists():
         return
-    hook = re.search(r"^hook_type:\s*(\S+)", concept.read_text(), flags=re.M)
-    others = sorted(p for p in (ROOT / "packs").iterdir() if p != pack and (p / "script.md").exists())
-    if hook and others:
-        prev = others[-1] / "creative" / "concept.md"
-        if prev.exists():
-            ph = re.search(r"^hook_type:\s*(\S+)", prev.read_text(), flags=re.M)
-            if ph and ph.group(1) == hook.group(1):
-                r.err("novelty", f"hook type '{hook.group(1)}' repeats the previous episode ({others[-1].name})")
     mine = script.read_text()
-    for o in others:
+    for o in sorted(p for p in (ROOT / "packs").iterdir() if p != pack and (p / "script.md").exists()):
         ratio = difflib.SequenceMatcher(None, mine, (o / "script.md").read_text()).ratio()
         if ratio > 0.55:
             r.err("novelty", f"script is {ratio:.0%} similar to {o.name}")

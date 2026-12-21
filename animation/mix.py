@@ -111,7 +111,7 @@ class MixTransition(Scene):
         story = VGroup(*[m for k, m in f.items() if k != "note"])
         self.play(FadeIn(story), run_time=0.6)
         self.wait(0.8)
-        # Grub slips the sticky note into the stack
+        # the attacker slips the sticky note into the stack
         self.play(f["note"].animate.move_to(f["stack"][0][-1].get_center()).scale(0.6).rotate(-0.3),
                   run_time=0.9, rate_func=rate_functions.ease_in_out_sine)
         self.wait(0.4)

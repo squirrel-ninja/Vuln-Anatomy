@@ -33,8 +33,10 @@ Every stage appends timing and pass/fail to `runs/<run-id>/metrics.json` via `pi
 - **Policy packaging:** titles and descriptions say "explained / how it works / detect and fix". The first
   15–30 s state the educational purpose. Chapters always include Root cause, Detection and Fix.
   `pipeline.lint` enforces the banned-term list.
-- **Anti-slop:** no filler phrases (see `pipeline/lint.py`), no hook type repeated in consecutive episodes,
-  every episode has CVE-specific detail density, no reused footage.
+- **Anti-slop / anti-template:** no filler phrases (see `pipeline/lint.py`); every scripted episode writes
+  `creative/fingerprint.yaml`, and `pipeline.novelty` must pass: hook, opening, layout, motif, switch source,
+  cast and beat order vary from recent episodes, titles don't repeat a pattern, keyframes aren't near-copies,
+  the opening is built from this bug's facts, no reused footage. Rules: `docs/style-bible.md`.
 - **No employer data:** public sources only.
 - **Unpatched ("0-day, no fix"):** explainer + detection + temporary workaround only; lab stays private.
 - **Secrets:** PR workflows never get secrets. Publishing happens only from `main` behind the
