@@ -5,4 +5,4 @@ tech_layout: flow-chain
 motif: sticky-note-in-stack
 switch_source: laptop
 cast: [attacker, analyst, patch]
-structure: [hook, context, attacker-move, root-cause, lab, detection, fix, limits, take]
+structure: [hook, intro, context, attacker-move, root-cause, lab, detection, fix, limits, recap, take, outro]

@@ -110,6 +110,31 @@ def test_title_skeleton_repeat_fails():
         assert any("same pattern" in e for e in errs), errs
 
 
+def blobs(seed):
+    """A distinct layout per seed: a few big random shapes."""
+    rnd = random.Random(seed)
+    im = Image.new("RGB", (1920, 1080), "#17151F")
+    d = ImageDraw.Draw(im)
+    for _ in range(4):
+        x, y = rnd.randint(0, 1500), rnd.randint(0, 800)
+        d.ellipse([x, y, x + rnd.randint(200, 600), y + rnd.randint(150, 400)], fill="#FF8A3D")
+    return im
+
+
+def test_reused_outro_fails():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        a = [blobs(k) for k in (1, 2, 3)] + [three_panels(1)]
+        b = [blobs(k) for k in (11, 12, 13)] + [three_panels(2)]
+        make_pack(root, "A", BASE, frames=a)
+        fp = dict(BASE, episode=2, hook_type="lab-first", motif="x-motif", switch_source="ci-log")
+        p = make_pack(root, "B", fp, frames=b)
+        errs = []
+        novelty.check(p, errs.append, lambda m: None, root=root)
+        assert any("closing keyframe" in e for e in errs), errs
+        assert not any("opening keyframe" in e for e in errs), errs
+
+
 def test_reused_layout_with_new_text_fails_and_new_layout_passes():
     with tempfile.TemporaryDirectory() as t:
         root = Path(t)

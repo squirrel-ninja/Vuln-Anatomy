@@ -30,6 +30,8 @@ committed: run `python -m pipeline.research <GHSA-ID>` before linting a pack. Af
    `render/shorts/*.png` (9:16) and `render/contact-sheet.png` for Checkpoint B; then the full render.
    Each scene names a `frame` builder in `animation/render.py`; a new bug shape gets a new builder.
    Keyframes are committed: `pipeline.novelty` compares them with later episodes.
+   `--animate` builds each scene up over its `seconds` and joins them into `preview/animatic.mp4` and
+   `preview/short-N.mp4` (silent; voice comes later). Every episode has an intro, a recap and an outro of its own.
 10. `lint`: `python -m pipeline.lint packs/<ID>` must pass before opening/updating a PR.
 Every stage appends timing and pass/fail to `runs/<run-id>/metrics.json` via `pipeline.metrics`.
 

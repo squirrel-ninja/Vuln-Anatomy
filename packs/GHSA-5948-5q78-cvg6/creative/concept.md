@@ -17,7 +17,7 @@ nothing wrong: in our lab they only opened the proposal [C25][C26].
 | Switch | the organiser's laptop | The proposal on screen opens out into the blueprint |
 | Tech layout | `flow-chain` | Two chains (sanitiser + htmx, upload + CSP) meet at one node: script runs |
 | Cast | attacker, analyst, patch | All three have a job here; later episodes should drop at least one |
-| Beats | hook, context, attacker-move, root-cause, lab, detection, fix, limits, take | Lab proof comes before detection, because the rule watches what the lab shows |
+| Beats | hook, intro, context, attacker-move, root-cause, lab, detection, fix, limits, recap, take, outro | Lab proof comes before detection, because the rule watches what the lab shows; intro and ending added on the user's request (2026-12-21) |
 
 ## Not doing
 - No "hacker" imagery, no real event or company names: the event is the lab's `LabCon` [C25].

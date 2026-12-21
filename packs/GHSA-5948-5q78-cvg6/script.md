@@ -10,6 +10,13 @@ This is GHSA-5948-5q78-cvg6 in pretalx, fixed in version 2026.2.0 [C11]. In the 
 learn how it works, how to detect it in your web logs, and how to fix it. Everything you see runs in a
 local lab, against our own containers.
 
+## Intro: why this one matters
+[S02B · story]
+Three things make this worth six minutes. Who: any pretalx event with an open call for papers, because the
+attacker only needs a self-registered speaker account [C2]. What they get: full script execution in an
+organiser's logged-in session [C7]. And how bad GitHub thinks it is: rated HIGH [C23], fixed in 2026.2.0 [C11].
+We'll go from the attacker's move, to the root cause, to the lab proof, to how you detect it and fix it.
+
 ## Context: who reads the proposals
 [S03 · story]
 pretalx is where a conference collects talks. Speakers send proposals, and organisers and reviewers read
@@ -103,6 +110,14 @@ block the script step, but we haven't proven that [C21].
 GitHub rates this HIGH, CWE-79 and CWE-434 [C23], with the scoring based on the sanitiser issue [C12][C24].
 Credit to Aikido Security, who reported it [C13].
 
+## Recap
+[S20 · story]
+So, in three lines.
+Root cause: a sanitiser kept `data-*` attributes [C3], htmx treats them as instructions [C4], and the CSP
+trusted any file on pretalx's own origin, including the speaker's upload [C5][C6].
+Detect it: look for the organiser's browser fetching an uploaded `.js` or `.html` from `/media/` [C30].
+Fix it: upgrade to 2026.2.0 [C11], and serve `/media/` as attachments with nosniff [C20].
+
 ## My take
 [S19 · story]
 **YOU:** (your words; record after you've watched the lab run. Points you could pick from, all from the brief:)
@@ -110,6 +125,14 @@ Credit to Aikido Security, who reported it [C13].
 - `script-src 'self'` is only as strong as the rule for what users can put on "self" [C5][C6].
 - The fixes are dated July 2026 [C16][C19] and the advisory December 2026 [C23]. Why the gap is still an open
   question in our notes, so say that if you mention it.
+
+## Where to go next
+[S21 · tech]
+Everything in this episode is in the pack for GHSA-5948-5q78-cvg6: the lab that runs both versions on your own
+machine, the Sigma rule with Splunk and Elastic versions, and the hunt query for a read-only copy of your
+database. The lab only ever talks to its own containers.
+If you run pretalx, check your version today [C11]. If you build web apps, the question to take away is this:
+when your sanitiser keeps an attribute, who else on the page reads it [C3][C4]?
 
 ## Production notes
 Episode 1 · target 6 min · scenes in `scenes.yaml`. Lines marked **YOU** are recorded in your own voice;

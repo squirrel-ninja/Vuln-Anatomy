@@ -3,8 +3,9 @@
 Compares a pack with the episodes published before it (by `episode` number in creative/fingerprint.yaml):
   fingerprint  creative choices (hook, opening, layout, motif, switch source, cast, beat order) must vary
   titles       the title's skeleton (with names, IDs and numbers removed) must not repeat recent ones
-  keyframes    perceptual hashes of render/keyframes/*.png: the opening and most frames must not be
-               near-copies of a recent episode (catches a reused intro or layout even when the text changes)
+  keyframes    perceptual hashes of render/keyframes/*.png: the opening, the closing frame and most frames must
+               not be near-copies of a recent episode (catches a reused intro, outro or layout even when the
+               text changes)
 
 Thresholds are provisional; recalibrate after the first 5 published episodes.
 Usage: python -m pipeline.novelty packs/<ID>      (also run as part of pipeline.lint)
@@ -153,6 +154,10 @@ def check_keyframes(pack: Path, hist, err) -> None:
             d = min(hamming(h, o) for o in hs[:3])
             if d <= NEAR_DUP_BITS:
                 err(f"opening keyframe {i + 1} is a near-copy of {p.name}'s opening (distance {d}): no reused intros")
+    for p, hs in others:
+        d = min(hamming(mine[-1], o) for o in hs[-2:])
+        if d <= NEAR_DUP_BITS:
+            err(f"closing keyframe is a near-copy of {p.name}'s ending (distance {d}): no reused outros")
     if others:
         dup = sum(1 for h in mine if any(min(hamming(h, o) for o in hs) <= NEAR_DUP_BITS for _, hs in others))
         if dup / len(mine) > MAX_DUP_SHARE:

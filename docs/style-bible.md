@@ -114,7 +114,8 @@ Also checked:
   titles by more than 75%, and must not start with the same three words as the previous one. No
   "CVE-X explained in 60 seconds" every week.
 - **Keyframes:** perceptual hashes of `render/keyframes/*.png`. An opening keyframe that is a near-copy of a
-  recent episode's opening fails (no reused intro), and so does more than 30% of keyframes being near-copies.
+  recent episode's opening fails (no reused intro), so does a closing keyframe that copies a recent ending (no
+  reused outro), and so does more than 30% of keyframes being near-copies.
   The threshold was calibrated on our own renders: the same template with different text is caught, and a
   different layout in the same house style is not. Provisional: recalibrate after 5 episodes.
 - **Scenes:** the first scene must cite a claim from this episode's brief (the opening is built from this
@@ -123,7 +124,10 @@ Also checked:
   claim citations.
 
 Not automatable, so these rules are kept by the people:
-- No standard intro bumper, no standard outro or "subscribe" animation. Every opening is this bug.
+- Every main video has a proper start and end, built from its own bug (user decision, 2026-12-21): after the
+  cold open, an **intro** (who is affected, what is at stake, the route through the episode), and at the end a
+  **recap** (root cause, detect, fix in three lines) and an **outro** (where the pack is, one question to take
+  away). No fixed intro bumper, no fixed outro or "subscribe" animation: the words and layout are this bug's.
 - Every main video has original footage from our own lab and the user's own voice (at least the hook and
   "my take").
 - Cadence stays moderate (2–3 videos a week), as in the plan.

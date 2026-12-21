@@ -20,8 +20,8 @@
     "cast": {"type": "array", "items": {"enum": ["attacker", "analyst", "patch"]}, "uniqueItems": true,
              "description": "Roles that appear; [] is allowed and encouraged now and then"},
     "structure": {"type": "array", "minItems": 4,
-                  "items": {"enum": ["hook", "context", "attacker-move", "root-cause", "lab", "detection", "fix",
-                                     "limits", "timeline", "take", "variants"]},
+                  "items": {"enum": ["hook", "intro", "context", "attacker-move", "root-cause", "lab", "detection", "fix",
+                                     "limits", "timeline", "take", "variants", "recap", "outro"]},
                   "allOf": [{"contains": {"const": "root-cause"}}, {"contains": {"const": "detection"}},
                             {"contains": {"const": "fix"}}],
                   "description": "Beat order. Root cause, detection and fix are required; the rest and the order vary"}

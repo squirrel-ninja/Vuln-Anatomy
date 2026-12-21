@@ -2,6 +2,7 @@
 
   python -m animation.render packs/<ID>/scenes.yaml              # every scene
   python -m animation.render packs/<ID>/scenes.yaml --only S07   # one scene (repeatable)
+  python -m animation.render packs/<ID>/scenes.yaml --animate    # silent animatic: preview/animatic.mp4
 
 Writes, inside the pack:
   render/keyframes/<scene>.png     one 1920x1080 still per main-video scene (pipeline.novelty hashes these)
@@ -20,8 +21,9 @@ import tempfile
 from pathlib import Path
 
 import yaml
-from manim import (DOWN, LEFT, RIGHT, UP, UL, UR, DR, DL, Arrow, Circle, DashedLine, Dot, Line, Polygon, Rectangle,
-                   RoundedRectangle, Scene, Star, Text, VGroup, config, tempconfig)
+from manim import (DOWN, LEFT, RIGHT, UP, UL, UR, DR, DL, Arrow, Circle, Create, DashedLine, Dot, FadeIn, GrowArrow,
+                   LaggedStart, Line, Polygon, Rectangle, RoundedRectangle, Scene, Star, Text, VGroup, Write, config,
+                   rate_functions, tempconfig)
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
@@ -37,6 +39,7 @@ from animation.mix import ATTACK, DEFEND, HIGHLIGHT, STRUCTURE, Story, Tech, lap
 from animation.style_boards import analyst, fit, gremlin, patch_char  # noqa: E402
 
 MUTED_LINE = "#2A4A66"
+REFS: dict = {}  # builders leave named parts here for scene-specific motion in --animate
 
 
 def vertical() -> bool:
@@ -138,6 +141,7 @@ def f_desk(sc, tag):
         else:
             grub.next_to(stack, LEFT, buff=0.3).shift(DOWN * 0.3)
     in_stack = p.get("note") == "in-stack"
+    REFS.update(note=note, card=stack[0][-1][0], laptop=lap)
     if in_stack:
         grub.remove(note)
         card = stack[0][-1][0]
@@ -516,10 +520,164 @@ def f_split(sc, tag):
     return out + boxes + [dash, ticks(boxes[0], DEFEND), pair, cap]
 
 
+def f_stakes(sc, tag):
+    st, v = Story, vertical()
+    head, tg = header(sc, st, 50), tag_line(tag, st)
+    cards = VGroup()
+    for c in sc["cards"]:
+        col = tone(c.get("color"), st)
+        w, h = (config.frame_width - 1.0, 1.9) if v else (3.9, 2.5)
+        box = story_panel(w, h, col)
+        lab = pill(c["label"], col, 24).next_to(box.get_top(), DOWN, buff=0.3)
+        txt = fit(Text(c["text"], font=st.body_font, weight="MEDIUM", font_size=30, color=st.text,
+                       line_spacing=1.0), w - 0.5).next_to(lab, DOWN, buff=0.3)
+        cards.add(VGroup(box, lab, txt))
+    cards.arrange(DOWN if v else RIGHT, buff=0.35 if v else 0.45)
+    stops = VGroup()
+    for i, r in enumerate(sc.get("route", [])):
+        stops.add(VGroup(Dot(radius=0.09, color=HIGHLIGHT if i == 0 else st.muted),
+                         Text(r, font=st.mono_font, font_size=18, color=st.muted)).arrange(DOWN, buff=0.12))
+    stops.arrange(RIGHT, buff=0.9)
+    track = Line(stops[0][0].get_center(), stops[-1][0].get_center(), stroke_color="#3A3550", stroke_width=4)
+    route = fit(VGroup(track, stops), config.frame_width - 1.2).next_to(tg, UP, buff=0.4)
+    cy, h = body_area(head, route)
+    fit(cards, config.frame_width - 0.8, h).move_to([0, cy, 0])
+    return [stars(), head, cards, track, stops, tg]
+
+
+def f_recap(sc, tag):
+    st = Story
+    head, tg = header(sc, st, 54), tag_line(tag, st)
+    rows = VGroup()
+    for r in sc["rows"]:
+        col = tone(r.get("color"), st)
+        lab = pill(r["label"], col, 26)
+        lab_w = 3.0
+        slot = Rectangle(width=lab_w, height=lab.height, stroke_width=0, fill_opacity=0)
+        lab.move_to(slot, aligned_edge=LEFT)
+        txt = Text(r["text"], font=st.body_font, weight="MEDIUM", font_size=32, color=st.text, line_spacing=1.0)
+        rows.add(VGroup(VGroup(slot, lab), txt).arrange(RIGHT, buff=0.4, aligned_edge=UP))
+    rows.arrange(DOWN, aligned_edge=LEFT, buff=0.55)
+    cy, h = body_area(head, tg)
+    fit(rows, config.frame_width - 1.4, h - 0.4).move_to([0, cy, 0]).to_edge(LEFT, buff=0.9)
+    rule = Line(rows.get_corner(UL) + LEFT * 0.35 + UP * 0.1, rows.get_corner(DL) + LEFT * 0.35 + DOWN * 0.1,
+                stroke_color="#3A3550", stroke_width=6)
+    return [stars(), head, rule, rows, tg]
+
+
+def f_pack(sc, tag):
+    head, tg, out = tech_base(sc, tag)
+    v = vertical()
+    tree = VGroup()
+    for i, (path, what) in enumerate(sc["tree"]):
+        branch = "└─" if i == len(sc["tree"]) - 1 else "├─"
+        tree.add(VGroup(mono(f"{branch} {path}", STRUCTURE, 24), mono(what, Tech.muted, 20)))
+    col_x = max(r[0].width for r in tree) + 0.5
+    for r in tree:
+        if v:
+            r[1].next_to(r[0], DOWN, buff=0.12, aligned_edge=LEFT)
+        else:
+            r[1].move_to(r[0].get_left() + RIGHT * col_x, aligned_edge=LEFT)
+    tree.arrange(DOWN, aligned_edge=LEFT, buff=0.24)
+    root = mono(sc.get("root", "vuln-anatomy/"), Tech.text, 24)
+    tree = VGroup(root, tree).arrange(DOWN, aligned_edge=LEFT, buff=0.24)
+    q = Text(sc["question"], font=Tech.title_font, weight="MEDIUM", font_size=40, color=HIGHLIGHT, line_spacing=1.0)
+    qmark = Text("?", font=Tech.title_font, weight="BOLD", font_size=120, color=ATTACK)
+    qrow = VGroup(qmark, q).arrange(RIGHT, buff=0.4)
+    cy, h = body_area(head, tg)
+    body = VGroup(tree, qrow).arrange(DOWN, aligned_edge=LEFT, buff=0.7)
+    fit(body, config.frame_width - 1.6, h - 0.4).move_to([0, cy, 0]).to_edge(LEFT, buff=0.8)
+    frame = tech_panel(tree.width + 0.6, tree.height + 0.5).move_to(tree)
+    return out + [frame, ticks(frame), tree, qrow]
+
+
 FRAMES = {"desk": f_desk, "statement": f_statement, "two-sides": f_two_sides, "sting": f_sting,
           "patch-arrives": f_patch_arrives, "take": f_take, "code": f_code, "chain": f_chain,
           "terminal": f_terminal, "results": f_results, "rule": f_rule, "diff": f_diff, "checklist": f_checklist,
-          "split": f_split}
+          "split": f_split, "stakes": f_stakes, "recap": f_recap, "pack": f_pack}
+
+
+# ---------------------------------------------------------------- animation (--animate)
+LAPTOP_SCREEN = dict(center=[2.6, -0.3, 0], width=1.9, height=1.15)  # where S04-style desks put the screen
+
+
+def _anim(m):
+    if isinstance(m, Arrow):
+        return GrowArrow(m)
+    if isinstance(m, (Line, DashedLine)):
+        return Create(m)
+    if isinstance(m, VGroup) and len(m) and all(isinstance(x, Arrow) for x in m):
+        return LaggedStart(*[GrowArrow(x) for x in m], lag_ratio=0.35)
+    return FadeIn(m, shift=UP * 0.08)
+
+
+def animate_scene(scene: Scene, sc: dict, tag: str) -> None:
+    """Build the frame up over the scene's length, then hold. Motion rules: docs/style-bible.md#motion."""
+    REFS.clear()
+    secs = float(sc.get("seconds", 6))
+    story = sc.get("mode") == "story"
+    items = [m for m in FRAMES[sc["frame"]](sc, tag) if m is not None and len(m.get_family()) > 0]
+    used = 0.0
+    if sc.get("enter") == "open-out":
+        scene.camera.background_color = Story.bg
+        scr = RoundedRectangle(corner_radius=0.06, width=LAPTOP_SCREEN["width"], height=LAPTOP_SCREEN["height"],
+                               fill_color=Tech.bg, fill_opacity=1, stroke_color=STRUCTURE, stroke_width=2
+                               ).move_to(LAPTOP_SCREEN["center"])
+        scene.add(scr)
+        scene.wait(0.3)
+        scene.play(scr.animate.set(width=config.frame_width + 0.4).set(height=config.frame_height + 0.4)
+                   .move_to([0, 0, 0]).set_stroke(width=0), run_time=0.9, rate_func=rate_functions.ease_in_out_cubic)
+        scene.camera.background_color = Tech.bg
+        scene.remove(scr)
+        used += 1.2
+    else:
+        scene.camera.background_color = Story.bg if story else Tech.bg
+    bg, rest = items[0], items[1:]
+    scene.add(bg)
+    # the header lands first, the rest builds in reading order
+    build = min(max(1.2, 0.3 * len(rest)), secs * 0.45)
+    scene.play(LaggedStart(*[_anim(m) for m in rest], lag_ratio=0.55), run_time=build,
+               rate_func=rate_functions.ease_out_sine)
+    used += build
+    if sc.get("motion") == "note-into-stack" and "note" in REFS:
+        note, card = REFS["note"], REFS["card"]
+        scene.wait(0.8)
+        scene.bring_to_front(note)
+        scene.play(note.animate.scale(0.75).rotate(-0.45).move_to(card.get_corner(UR) + LEFT * 0.35 + DOWN * 0.45),
+                   run_time=0.8, rate_func=rate_functions.ease_in_out_sine)
+        used += 1.6
+    scene.wait(max(secs - used, 2.0))
+
+
+def render_clip(sc: dict, tag: str, out_mp4: Path, tmp: Path, quality: str) -> None:
+    portrait = sc.get("aspect") == "9:16"
+    w, h = {"high": (1920, 1080), "low": (1280, 720)}[quality]
+    if portrait:
+        w, h = h, w
+    fw, fh = (8.0, 8.0 * h / w) if portrait else (8.0 * w / h, 8.0)
+
+    class Clip(Scene):
+        def construct(self):
+            animate_scene(self, sc, tag)
+
+    with tempconfig({"pixel_width": w, "pixel_height": h, "frame_width": fw, "frame_height": fh, "frame_rate": 30,
+                     "media_dir": str(tmp), "write_to_movie": True, "disable_caching": True,
+                     "output_file": sc["id"], "verbosity": "WARNING", "progress_bar": "none"}):
+        Clip().render()
+        mp4 = sorted(tmp.rglob(f"{sc['id']}.mp4"), key=lambda p: p.stat().st_mtime)[-1]
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(mp4, out_mp4)
+
+
+def join(clips: list[Path], out: Path) -> None:
+    import subprocess
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join(f"file '{c.resolve()}'\n" for c in clips))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags",
+                    "+faststart", "-an", str(out)], check=True)
+    lst.unlink()
 
 
 # ---------------------------------------------------------------- rendering
@@ -585,22 +743,37 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes")
     ap.add_argument("--only", action="append", default=[])
+    ap.add_argument("--animate", action="store_true",
+                    help="render clips and join them into preview/animatic.mp4 (+ preview/short-N.mp4)")
+    ap.add_argument("--quality", choices=["high", "low"], default="high", help="--animate only: 1080p or 720p")
     a = ap.parse_args()
     sf = Path(a.scenes).resolve()
     pack = sf.parent
     spec = yaml.safe_load(sf.read_text())
     scenes = spec["scenes"]
+    for sc in scenes:
+        if sc["frame"] not in FRAMES:
+            sys.exit(f"{sc['id']}: unknown frame '{sc['frame']}' (known: {', '.join(FRAMES)})")
     register_fonts()
+    todo = [sc for sc in scenes if not a.only or sc["id"] in a.only]
     with tempfile.TemporaryDirectory() as td:
-        for sc in scenes:
-            if a.only and sc["id"] not in a.only:
-                continue
-            if sc["frame"] not in FRAMES:
-                sys.exit(f"{sc['id']}: unknown frame '{sc['frame']}' (known: {', '.join(FRAMES)})")
-            sub = "shorts" if sc.get("short") else "keyframes"
-            render_scene(sc, spec["tag"], pack / "render" / sub / f"{sc['id']}.png", Path(td))
-            print(f"rendered {sc['id']} ({sc['frame']})")
-    if not a.only:
+        for sc in todo:
+            if a.animate:
+                render_clip(sc, spec["tag"], pack / "render" / "clips" / f"{sc['id']}.mp4", Path(td), a.quality)
+                print(f"animated {sc['id']} ({sc['frame']}, {sc.get('seconds')} s)")
+            else:
+                sub = "shorts" if sc.get("short") else "keyframes"
+                render_scene(sc, spec["tag"], pack / "render" / sub / f"{sc['id']}.png", Path(td))
+                print(f"rendered {sc['id']} ({sc['frame']})")
+    if a.only:
+        return
+    if a.animate:
+        clips = pack / "render" / "clips"
+        join([clips / f"{s['id']}.mp4" for s in scenes if not s.get("short")], pack / "preview" / "animatic.mp4")
+        for n in sorted({s["short"] for s in scenes if s.get("short")}):
+            join([clips / f"{s['id']}.mp4" for s in scenes if s.get("short") == n], pack / "preview" / f"short-{n}.mp4")
+        print("previews:", ", ".join(str(p.relative_to(pack)) for p in sorted((pack / "preview").glob("*.mp4"))))
+    else:
         print("contact sheet:", contact_sheet(pack, scenes))
 
 

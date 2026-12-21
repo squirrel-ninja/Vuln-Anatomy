@@ -1,6 +1,8 @@
 # Scene list for episode 1. `python -m animation.render packs/GHSA-5948-5q78-cvg6/scenes.yaml` renders one
 # keyframe per scene into render/keyframes/ and a contact sheet into render/contact-sheet.png.
 # Every scene declares mode (story|tech), the frame it uses (animation/render.py FRAMES) and the claims it shows.
+# --animate builds each frame up over the scene's `seconds` and joins them into preview/animatic.mp4 (no audio).
+# Optional: `enter: open-out` (the one story-to-tech switch), `motion: note-into-stack` (the episode's motif).
 # Text on screen uses real identifiers from the brief or our lab only.
 id: GHSA-5948-5q78-cvg6
 tag: "GHSA-5948-5q78-cvg6 · fixed in 2026.2.0 · lab only"
@@ -28,6 +30,20 @@ scenes:
     lines: ["How it works", "How to detect it in your web logs", "How to fix it"]
     caption: "Fixed in 2026.2.0. Everything here runs in a local lab."
 
+  - id: S02B
+    beat: intro
+    mode: story
+    frame: stakes
+    seconds: 14
+    claims: [C2, C7, C11, C23]
+    chapter: WHY THIS ONE
+    head: "Why this one matters"
+    cards:
+      - {label: "Who", text: "any event with an\nopen call for papers", color: attack}
+      - {label: "What", text: "script runs as the\norganiser, logged in", color: highlight}
+      - {label: "How bad", text: "rated HIGH,\nfixed in 2026.2.0", color: defend}
+    route: ["the move", "root cause", "lab", "detect", "fix"]
+
   - id: S03
     beat: context
     mode: story
@@ -50,12 +66,14 @@ scenes:
     head: "A sticky note in the stack"
     caption: "Part one: a line in the abstract.\nPart two: a file in the Resources field."
     props: {note: in-hand, screen: idle, analyst: none, attacker: true, labels: ["abstract", "Resources: slides.js"]}
+    motion: note-into-stack
 
   - id: S05
     beat: attacker-move
     mode: tech
     frame: code
     seconds: 12
+    enter: open-out   # the story-to-tech switch: the organiser's laptop screen opens out into the blueprint
     claims: [C4]
     chapter: "FIG. 1 · THE STORED LINE"
     head: "No <script> tag. Nothing that looks like code."
@@ -232,6 +250,19 @@ scenes:
     right: {label: "Not tested", items: ["Organiser to organiser issues", "Public schedule", "Hardened reverse proxy"]}
     caption: "GitHub: HIGH · CWE-79 · CWE-434 · reported by Aikido Security"
 
+  - id: S20
+    beat: recap
+    mode: story
+    frame: recap
+    seconds: 20
+    claims: [C3, C4, C5, C6, C11, C20, C30]
+    chapter: RECAP
+    head: "In three lines"
+    rows:
+      - {label: "Root cause", text: "sanitiser kept data-*, htmx obeyed it,\nCSP trusted the uploaded .js", color: attack}
+      - {label: "Detect", text: "organiser's browser fetches an uploaded\n.js or .html from /media/", color: highlight}
+      - {label: "Fix", text: "upgrade to 2026.2.0, serve /media/\nas attachments with nosniff", color: defend}
+
   - id: S19
     beat: take
     mode: story
@@ -240,6 +271,22 @@ scenes:
     claims: [C3, C6]
     chapter: MY TAKE
     head: "The bug lives between two defaults"
+
+  - id: S21
+    beat: outro
+    mode: tech
+    frame: pack
+    seconds: 15
+    claims: [C3, C4, C11]
+    chapter: "WHERE TO GO NEXT"
+    head: "The pack for GHSA-5948-5q78-cvg6"
+    root: "vuln-anatomy/"
+    tree:
+      - ["labs/GHSA-5948-5q78-cvg6/", "both versions, on your machine, own containers only"]
+      - ["packs/.../catch/rule.yml", "the Sigma rule from Fig. 3"]
+      - ["packs/.../catch/conversions/", "Splunk and Elastic versions"]
+      - ["packs/.../catch/hunt.sql", "retro-hunt on a read-only database copy"]
+    question: "When your sanitiser keeps an attribute,\nwho else on the page reads it?"
 
   # ---- Short 1 (9:16) ----
   - id: SH1-1
