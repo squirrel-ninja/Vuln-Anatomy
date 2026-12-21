@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p capture/ci
+trap 'echo "--- container logs (last 60 lines each)"; for s in pretalx-vulnerable pretalx-patched; do docker compose logs --no-log-prefix "$s" 2>&1 | tail -60; done' EXIT
 docker compose up -d --build --wait redis pretalx-vulnerable pretalx-patched
 docker compose --profile attack build attacker
 for t in vulnerable patched; do
@@ -15,4 +16,5 @@ done
 grep -q "SCRIPT EXECUTED" capture/ci/steps-vulnerable.txt || { echo "FAIL: exploit did not run on 2026.1.2"; exit 1; }
 if grep -q "SCRIPT EXECUTED" capture/ci/steps-patched.txt; then echo "FAIL: script ran on 2026.2.0"; exit 1; fi
 docker compose --profile attack down -v
+trap - EXIT
 echo "lab GHSA-5948-5q78-cvg6: vulnerable executes, patched blocks"
