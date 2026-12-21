@@ -16,6 +16,5 @@ from = lab@lab.test
 CFG
 mkdir -p /lab/data
 python -m pretalx migrate >/dev/null
-python -m pretalx rebuild >/dev/null
 python -m pretalx shell --unsafe-disable-scopes < /lab/setup_lab.py
 exec python -m pretalx runserver 0.0.0.0:8000 --noreload
