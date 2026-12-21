@@ -16,6 +16,7 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && rm -rf /lab/data /lab/build.cfg
 COPY setup_lab.py entrypoint.sh /lab/
 ENV PRETALX_CONFIG_FILE=/lab/pretalx.cfg
+# pretalx routes by host name, so the check must send the configured site host
 HEALTHCHECK --interval=5s --timeout=5s --retries=60 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/labcon/')"
+  CMD python -c "import os, urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8000/labcon/', headers={'Host': os.environ['LAB_URL'].split('//')[1]}))"
 CMD ["sh", "/lab/entrypoint.sh"]
