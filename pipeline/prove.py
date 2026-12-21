@@ -55,6 +55,9 @@ def prove(lab: Path) -> list[str]:
         if not ok:
             errs.append(f"{lab.name}: {f} only {n} alerts")
     for f in exp.get("must_not_alert", []):
+        if f.startswith("ci/") and not (lab / "capture" / f).exists():
+            print(f"  SKIP {f}: not captured in this run")
+            continue
         hits = rule.hits((lab / "capture" / f).read_text().splitlines())
         print(f"  {'PASS' if not hits else 'FAIL'} {f}: {len(hits)} false positives")
         if hits:

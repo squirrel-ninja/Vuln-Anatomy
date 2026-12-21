@@ -1,0 +1,5 @@
+{"Image": "../bin-v0.3.85/plumber", "ParentImage": "", "CommandLine": "../bin-v0.3.85/plumber analyze --print=false"}
+{"Image": "/usr/bin/git", "ParentImage": "../bin-v0.3.85/plumber", "CommandLine": "git remote get-url origin"}
+{"Image": "/usr/bin/git", "ParentImage": "../bin-v0.3.85/plumber", "CommandLine": "git rev-parse --show-toplevel"}
+{"Image": "/usr/local/bin/gitleaks", "ParentImage": "../bin-v0.3.85/plumber", "CommandLine": "/usr/local/bin/gitleaks detect --no-git --source /work/benig --report-format json --report-path /tmp/plumber-gitleaks-report-302"}
+{"Image": "/usr/bin/git", "ParentImage": "../bin-v0.3.85/plumber", "CommandLine": "git -C /work/benig rev-parse HEAD"}

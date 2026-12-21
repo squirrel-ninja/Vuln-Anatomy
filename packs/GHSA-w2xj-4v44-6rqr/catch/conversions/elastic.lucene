@@ -1,0 +1,1 @@
+ParentImage:*\/plumber AND (NOT (Image:(\/usr\/bin\/* OR \/usr\/local\/bin\/* OR \/usr\/sbin\/* OR \/bin\/* OR \/sbin\/* OR \/opt\/*)))

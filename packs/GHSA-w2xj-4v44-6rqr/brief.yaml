@@ -1,0 +1,136 @@
+id: GHSA-w2xj-4v44-6rqr
+ghsa: GHSA-w2xj-4v44-6rqr
+title: "plumber: a fork's config file picks the binary CI runs (RCE) + include:local file read"
+status: early-analysis
+bug_class: ci-supply-chain / untrusted-config-executes
+ecosystem: Go
+package: github.com/getplumber/plumber
+affected: "<= v0.3.86 (issue 1 fixed in v0.3.86, issue 2 in v0.3.87)"
+fixed_in: "v0.3.87"
+
+claims:
+  - id: C1
+    text: "plumber reads settings and CI files from the repository it analyses; on a fork PR those files are attacker-controlled."
+    source: advisory.md
+    quote: "Plumber reads settings and CI files from the repository it analyzes. When plumber runs against an untrusted branch, for example a fork pull request or merge request pipeline, those files are controlled by the attacker."
+  - id: C2
+    text: "`plumber analyze` runs whatever binary `gitleaksPath` names, and .plumber.yaml comes from the analysed repo."
+    source: advisory.md
+    quote: "`plumber analyze` runs the binary named by the `gitleaksPath` field of `.plumber.yaml`, and `.plumber.yaml` is read from the repository being analyzed."
+  - id: C3
+    text: "The path can point inside the checked-out repository."
+    source: advisory.md
+    quote: "The path can be relative or absolute, including a path inside the checked-out repository."
+  - id: C4
+    text: "The control is off by default, but the attacker switches it on in the same file."
+    source: advisory.md
+    quote: "The control ships disabled by default, but the attacker enables it in the same file with `enabled: true`, so a repository that never turned it on is still affected."
+  - id: C5
+    text: "Both GitHub and GitLab paths are affected."
+    source: advisory.md
+    quote: "Both the GitHub (`ScanGitleaksForGitHub`) and GitLab (`ScanGitleaksForGitlab`) paths are affected."
+  - id: C6
+    text: "Vulnerable code: exec.LookPath on the configured path, then exec.CommandContext."
+    source: advisory.md
+    quote: "`resolveGitleaksBinary` calls `exec.LookPath(cfg.GitleaksPath)` and passes the result to `exec.CommandContext(ctx, binary, args...)`."
+  - id: C7
+    text: "Issue 2: include:local joins the path to the repo root and reads it without checking."
+    source: advisory.md
+    quote: "`ResolveLocalIncludes` builds the path with `filepath.Join(repoRoot, entry)` and calls `os.ReadFile` on it"
+  - id: C8
+    text: "`..` segments walk out of the repository root."
+    source: advisory.md
+    quote: "The path comes straight from the CI file in the analyzed repository, so `..` segments walk out of the repository root."
+  - id: C9
+    text: "A committed symlink can also point the read outside."
+    source: advisory.md
+    quote: "A committed symlink can also point a read outside the checkout."
+  - id: C10
+    text: "On a CI runner, issue 2 can read job or host files such as tokens."
+    source: advisory.md
+    quote: "On a CI runner this lets a crafted repository read files that belong to the job or the host, such as tokens and other secrets."
+  - id: C11
+    text: "Contained case: GitHub pull_request trigger gives a fork a read-only token and no secrets."
+    source: advisory.md
+    quote: "On GitHub with the `pull_request` trigger, a fork's job runs with a read-only token and no repository secrets."
+  - id: C12
+    text: "High-impact cases: pull_request_target, self-hosted runners, GitLab MR pipelines exposing variables to forks, secrets passed into the job, local runs."
+    source: advisory.md
+    quote: "The high-impact cases, where the attacker gains the job's tokens and secrets (repository and registry tokens, cloud credentials, signing keys), are: the `pull_request_target` trigger, self-hosted runners, GitLab merge-request pipelines that expose CI/CD variables to fork branches, any workflow that passes secrets into the job, and running plumber locally against an untrusted repository."
+  - id: C13
+    text: "Fix for issue 1 (v0.3.86): gitleaks scanning is turned off; no external binary is resolved or run."
+    source: advisory.md
+    quote: "Gitleaks secret scanning is turned off. `resolveGitleaksBinary` no longer resolves or runs any external binary and always returns an error, so no path from the repository can be run."
+  - id: C14
+    text: "Fix for issue 2 (v0.3.87): includes are resolved, symlinks followed, and anything outside the repo rejected."
+    source: advisory.md
+    quote: "The target path is resolved, symlinks on both sides are followed, and a target that lands outside the repository root is rejected instead of read."
+  - id: C15
+    text: "First fixed release with both fixes is v0.3.87."
+    source: advisory.md
+    quote: "Patched: v0.3.87. Issue 1 was fixed in v0.3.86 and issue 2 in v0.3.87, so v0.3.87 is the first release with both fixes."
+  - id: C16
+    text: "Workaround: load config from a trusted path outside the checkout."
+    source: advisory.md
+    quote: "Load plumber config from a trusted path outside the checkout with `--config /trusted/path/.plumber.yaml` instead of the repository's own file."
+  - id: C17
+    text: "Workaround: don't run plumber analyze on untrusted branch content."
+    source: advisory.md
+    quote: "Do not run `plumber analyze` on untrusted branch content. Limit it to protected branches, or require maintainer approval before CI runs on fork contributions."
+  - id: C18
+    text: "The gitleaks fix commit is dated 2 July 2026."
+    source: patch-e41475ec20b1.diff
+    quote: "Date:   Thu Jul 2 20:37:27 2026 +0200"
+    risk: high
+  - id: C19
+    text: "The include:local fix commit is dated 6 July 2026."
+    source: patch-729e25937f01.diff
+    quote: "Date:   Mon Jul 6 09:42:44 2026 +0200"
+    risk: high
+  - id: C20
+    text: "The advisory was published on 18 December 2026."
+    source: advisory.json
+    quote: "\"published\": \"2026-12-18"
+    risk: high
+  - id: C21
+    text: "Issue 1 was reported by @alexwrite; issue 2 was found by the maintainers."
+    source: advisory.md
+    quote: "Issue 1 was reported by @alexwrite. Issue 2 was found by the maintainers."
+  - id: C22
+    text: "The fix uses filepath.EvalSymlinks on the include target."
+    source: patch-729e25937f01.diff
+    quote: "if real, err := filepath.EvalSymlinks(joined); err == nil {"
+
+root_cause: >
+  A security tool trusted configuration from the code it was asked to inspect. The analysed repository
+  chooses which binary plumber executes [C2][C3] and can switch the control on itself [C4]; LookPath +
+  CommandContext then run it with no shell needed [C6]. Separately, include:local trusted a path from the
+  same untrusted files and joined it onto the repo root without confining it [C7][C8][C9].
+
+vectors:
+  - "gitleaksPath → executable committed to the fork, any name (our lab calls it tools/gitleaks) [C2][C3]"
+  - "gitleaksPath → absolute path to an existing binary with attacker-chosen arguments? (args are fixed by plumber; not exploitable as far as we found)"
+  - "include:local with ../ segments [C8], or via a committed symlink [C9] (GitLab path)"
+
+fix_history:
+  - "Gitleaks scanning disabled, commit e41475e, 2 Jul 2026 [C18], released in v0.3.86 [C15]"
+  - "include:local confined, commits 729e259 [C19] and ef9c275, released in v0.3.87 [C15]"
+  - "Advisory published 18 Dec 2026 [C20], about five months after the fixes"
+
+applicability:
+  default_config_exploitable: "yes, if CI runs plumber on fork PR content: the attacker enables the control themselves [C4]"
+  preconditions:
+    - "plumber <= v0.3.86 [C15]"
+    - "plumber analyses untrusted branch content using that content's own .plumber.yaml / CI files [C1]"
+    - "Impact depends on what the job exposes: contained on GitHub pull_request [C11], high on pull_request_target, self-hosted runners, GitLab MR pipelines with variables, or local runs [C12]"
+  check_exposure:
+    - "plumber --version (or the action ref in your workflow: getplumber/plumber@v0.3.87 or later)"
+    - "grep -rn 'getplumber/plumber' .github/workflows .gitlab-ci.yml"
+    - "Check which trigger runs it: pull_request_target or self-hosted runners = high impact"
+  limits:
+    - "Our Catch rule needs process-creation telemetry on runners (auditd, Falco, EDR); hosted GitHub runners don't ship this by default"
+    - "Issue 2 creates no new process; detect it with the repo-content check in catch/repo-check.md"
+
+open_questions:
+  - "Exact release dates of v0.3.86 and v0.3.87 — needed to say how long the fixed versions were out before the advisory."
+  - "Why five months between fix and advisory? Ask the maintainers before saying anything about it on camera."

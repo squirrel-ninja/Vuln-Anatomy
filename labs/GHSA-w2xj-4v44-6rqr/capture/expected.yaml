@@ -1,0 +1,15 @@
+rule: packs/GHSA-w2xj-4v44-6rqr/catch/rule.yml
+must_alert:
+  exploit-085.jsonl: {min_hits: 1}   # plumber v0.3.85 runs ./tools/gitleaks from the fork
+  ci/exploit-v0.3.85.jsonl: {min_hits: 1, optional: true}
+must_not_alert:
+  - exploit-087.jsonl                # v0.3.87 never runs the binary
+  - benign-legit-gitleaks.jsonl      # v0.3.85 running a system-installed gitleaks
+  - benign-default.jsonl             # v0.3.85 with the control disabled
+  - ci/exploit-v0.3.87.jsonl
+  - ci/benign.jsonl
+tested_variants:
+  - "gitleaksPath relative to the checkout, binary named gitleaks (disguised)"
+not_covered:
+  - "Issue 2 (include:local file read) causes no process creation: see catch/repo-check.md"
+  - "Runner hosts without process telemetry (auditd, Falco, EDR, Sysmon for Linux)"

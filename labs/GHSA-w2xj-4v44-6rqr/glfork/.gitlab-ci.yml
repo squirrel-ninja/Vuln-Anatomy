@@ -1,0 +1,3 @@
+include:
+  - local: "../../../../../../../tmp/plumber-lab-secret/token.env"
+stages: [test]

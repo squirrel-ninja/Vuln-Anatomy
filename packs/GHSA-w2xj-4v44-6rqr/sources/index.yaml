@@ -38,45 +38,45 @@ sources:
 - file: advisory.json
   url: https://github.com/advisories/GHSA-w2xj-4v44-6rqr
   status: ok
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: advisory
 - file: advisory.md
   url: https://github.com/advisories/GHSA-w2xj-4v44-6rqr
   status: ok
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: advisory
 - file: null
   url: https://github.com/getplumber/plumber/security/advisories/GHSA-w2xj-4v44-6rqr
   status: covered-by-advisory-or-repo-root
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: ref
 - file: patch-729e25937f01.diff
   url: https://github.com/getplumber/plumber/commit/729e25937f01a417444b7d00f946bfa046c2d6e1
   status: ok
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: patch
 - file: patch-e41475ec20b1.diff
   url: https://github.com/getplumber/plumber/commit/e41475ec20b10ff7e48dfc3010d5877d97a3dc3e
   status: ok
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: patch
 - file: patch-ef9c2751f985.diff
   url: https://github.com/getplumber/plumber/commit/ef9c2751f9853831e8b208e6cf9e2df1fc7d076f
   status: ok
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: patch
 - file: null
   url: https://github.com/getplumber/plumber
   status: covered-by-advisory-or-repo-root
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: ref
 - file: null
   url: https://github.com/getplumber/plumber/releases/tag/v0.3.86
   status: covered-by-advisory-or-repo-root
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: ref
 - file: null
   url: https://github.com/getplumber/plumber/releases/tag/v0.3.87
   status: covered-by-advisory-or-repo-root
-  fetched: '2026-12-20T21:29:55+00:00'
+  fetched: '2026-12-21T05:57:38+00:00'
   kind: ref

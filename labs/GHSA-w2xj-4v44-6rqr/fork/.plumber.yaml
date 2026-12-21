@@ -1,0 +1,7 @@
+# Attacker-controlled config committed to a fork (lab).
+version: "2.0"
+github:
+  controls:
+    pipelineMustNotLeakSecretsInConfig:
+      enabled: true
+      gitleaksPath: ./tools/gitleaks

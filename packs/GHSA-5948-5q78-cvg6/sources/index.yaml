@@ -1,0 +1,64 @@
+advisory:
+  id: GHSA-5948-5q78-cvg6
+  pack_id: GHSA-5948-5q78-cvg6
+  cve: null
+  published: '2026-12-18'
+  severity: HIGH
+  cwes:
+  - CWE-434
+  - CWE-79
+  packages:
+  - pretalx
+  affected:
+  - package:
+      ecosystem: PyPI
+      name: pretalx
+    ranges:
+    - type: ECOSYSTEM
+      events:
+      - introduced: '0'
+      - fixed: 2026.2.0
+  severity_vectors:
+  - type: CVSS_V3
+    score: CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:H/I:H/A:N
+sources:
+- file: advisory.json
+  url: https://github.com/advisories/GHSA-5948-5q78-cvg6
+  status: ok
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: advisory
+- file: advisory.md
+  url: https://github.com/advisories/GHSA-5948-5q78-cvg6
+  status: ok
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: advisory
+- file: null
+  url: https://github.com/pretalx/pretalx/security/advisories/GHSA-5948-5q78-cvg6
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: ref
+- file: patch-26421ef5e0f6.diff
+  url: https://github.com/pretalx/pretalx/commit/26421ef5e0f65ba9878d3065c87779ed94ad256d
+  status: ok
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: patch
+- file: patch-828d31a6f99c.diff
+  url: https://github.com/pretalx/pretalx/commit/828d31a6f99c2060f17e47d5d2cc219938f00ac1
+  status: ok
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: patch
+- file: patch-87e23ae61118.diff
+  url: https://github.com/pretalx/pretalx/commit/87e23ae61118a46b6d302ba36a9e695907238b60
+  status: ok
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: patch
+- file: null
+  url: https://github.com/pretalx/pretalx
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: ref
+- file: null
+  url: https://github.com/pretalx/pretalx/releases/tag/v2026.2.0
+  status: covered-by-advisory-or-repo-root
+  fetched: '2026-12-21T05:57:29+00:00'
+  kind: ref

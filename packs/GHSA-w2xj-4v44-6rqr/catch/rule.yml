@@ -1,0 +1,35 @@
+title: plumber Runs an Executable From Outside System Paths (GHSA-w2xj-4v44-6rqr)
+id: 0b6f7d3e-9a24-4c1b-8f0e-5d2c7a9b3e18
+status: experimental
+description: |
+  plumber (<= v0.3.86) runs the binary named by gitleaksPath in the analysed repository's .plumber.yaml.
+  A fork pull request can point it at an executable committed to the repo, whatever it is named
+  (even "gitleaks"). A legitimate gitleaks lives in a system path; anything plumber spawns from the
+  checkout, a relative path or a temp/workspace directory is suspicious.
+references:
+  - https://github.com/getplumber/plumber/security/advisories/GHSA-w2xj-4v44-6rqr
+author: Vulnerability Anatomy
+date: 2026-12-21
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - attack.initial-access
+  - attack.t1195.002
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  parent:
+    ParentImage|endswith: '/plumber'
+  system_paths:
+    Image|startswith:
+      - '/usr/bin/'
+      - '/usr/local/bin/'
+      - '/usr/sbin/'
+      - '/bin/'
+      - '/sbin/'
+      - '/opt/'
+  condition: parent and not system_paths
+falsepositives:
+  - gitleaks deliberately installed into a repository or workspace directory (tune system_paths)
+level: high
