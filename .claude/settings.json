@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ]; then bash \"$CLAUDE_PROJECT_DIR/scripts/setup.sh\"; else echo 'vuln-anatomy: run bash scripts/setup.sh once on this machine'; fi",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

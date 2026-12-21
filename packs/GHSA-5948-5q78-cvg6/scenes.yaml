@@ -1,0 +1,270 @@
+# Scene list for episode 1. `python -m animation.render packs/GHSA-5948-5q78-cvg6/scenes.yaml` renders one
+# keyframe per scene into render/keyframes/ and a contact sheet into render/contact-sheet.png.
+# Every scene declares mode (story|tech), the frame it uses (animation/render.py FRAMES) and the claims it shows.
+# Text on screen uses real identifiers from the brief or our lab only.
+id: GHSA-5948-5q78-cvg6
+tag: "GHSA-5948-5q78-cvg6 · fixed in 2026.2.0 · lab only"
+defaults: {aspect: "16:9"}
+scenes:
+  - id: S01
+    beat: hook
+    mode: story
+    frame: desk
+    seconds: 9
+    claims: [C25, C26]
+    chapter: COLD OPEN
+    head: "Nobody clicked Preview"
+    caption: "The organiser only opened the proposal.\nThe speaker's script ran anyway."
+    props: {note: in-stack, screen: attack, analyst: tired, attacker: true}
+
+  - id: S02
+    beat: hook
+    mode: story
+    frame: statement
+    seconds: 10
+    claims: [C11]
+    chapter: WHAT YOU'LL LEARN
+    head: "pretalx · GHSA-5948-5q78-cvg6"
+    lines: ["How it works", "How to detect it in your web logs", "How to fix it"]
+    caption: "Fixed in 2026.2.0. Everything here runs in a local lab."
+
+  - id: S03
+    beat: context
+    mode: story
+    frame: two-sides
+    seconds: 18
+    claims: [C1, C2]
+    chapter: CONTEXT
+    head: "Strangers write, trusted people read"
+    left: {label: "Speakers", text: "self-registered,\nsend proposals", color: attack}
+    right: {label: "Organisers and reviewers", text: "read them in\nthe organiser backend", color: defend}
+    caption: "Stored XSS: one user stores it, another user's browser runs it."
+
+  - id: S04
+    beat: attacker-move
+    mode: story
+    frame: desk
+    seconds: 12
+    claims: [C4, C5]
+    chapter: THE ATTACKER'S MOVE
+    head: "A sticky note in the stack"
+    caption: "Part one: a line in the abstract.\nPart two: a file in the Resources field."
+    props: {note: in-hand, screen: idle, analyst: none, attacker: true, labels: ["abstract", "Resources: slides.js"]}
+
+  - id: S05
+    beat: attacker-move
+    mode: tech
+    frame: code
+    seconds: 12
+    claims: [C4]
+    chapter: "FIG. 1 · THE STORED LINE"
+    head: "No <script> tag. Nothing that looks like code."
+    code: |
+      <div data-hx-get="/media/.../slides.html"
+           data-hx-trigger="load">
+    highlight: ["data-hx-get", "data-hx-trigger"]
+    note: "stored in the proposal abstract (lab)"
+
+  - id: S06
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 8
+    claims: [C3, C6]
+    chapter: "FIG. 2 · ROOT CAUSE"
+    head: "Two reasonable decisions"
+    lit: []
+
+  - id: S07
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 14
+    claims: [C3]
+    chapter: "FIG. 2 · ROOT CAUSE"
+    head: "Decision 1: sanitise with DOMPurify defaults"
+    lit: [a1, a2]
+    gap: a2
+    gap_text: "kept: data-*"
+
+  - id: S08
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 14
+    claims: [C4]
+    chapter: "FIG. 2 · ROOT CAUSE"
+    head: "htmx reads data-hx-get as an instruction"
+    lit: [a1, a2, a3]
+    gap: a3
+    gap_text: "fetch URL, swap in as HTML"
+
+  - id: S09
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 16
+    claims: [C5, C6]
+    chapter: "FIG. 2 · ROOT CAUSE"
+    head: "Decision 2: script-src 'self'"
+    lit: [b1, b2, b3]
+    gap: b2
+    gap_text: "any file type, same origin"
+
+  - id: S10
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 16
+    claims: [C6, C7, C26]
+    chapter: "FIG. 2 · ROOT CAUSE"
+    head: "Both chains meet: script runs as the organiser"
+    lit: [a1, a2, a3, b1, b2, b3, out]
+    gap: out
+    gap_text: "rendered on page load"
+
+  - id: S11
+    beat: lab
+    mode: tech
+    frame: terminal
+    seconds: 14
+    claims: [C25]
+    chapter: "LAB · pretalx 2026.1.2"
+    head: "The organiser only opens the proposal"
+    assets: [sources/lab-run.txt]
+    log: |
+      [speaker] upload slides.js -> 200
+      [speaker] upload slides.html -> 200
+      [speaker] store gadget in abstract -> 200
+      [organiser] opened /orga/event/labcon/submissions/XSSLAB/
+                  title="LAB PROOF: script ran in organiser view"
+      RESULT: SCRIPT EXECUTED in organiser session
+    hot: ["LAB PROOF: script ran in organiser view", "SCRIPT EXECUTED"]
+    footage: "screen recording of labs/GHSA-5948-5q78-cvg6/run.sh replaces this panel in the full render"
+
+  - id: S12
+    beat: lab
+    mode: tech
+    frame: results
+    seconds: 18
+    claims: [C27, C28, C29, C31]
+    chapter: "LAB · CONTROLS"
+    head: "What runs, and what doesn't"
+    assets: [sources/lab-run.txt]
+    rows:
+      - ["2026.1.2", "line + slides.js", "script ran", attack]
+      - ["2026.1.2", "line only", "page swapped, no script", muted]
+      - ["2026.1.2", "normal proposal", "nothing", muted]
+      - ["2026.2.0", "slides.js upload", "refused: .js not allowed", defend]
+      - ["2026.2.0", "line only", "0 data-hx-get in DOM", defend]
+
+  - id: S13
+    beat: detection
+    mode: story
+    frame: sting
+    seconds: 4
+    claims: [C30]
+    chapter: DETECTION
+    say: "Your upload logs look boring.\nYour proxy logs don't."
+
+  - id: S14
+    beat: detection
+    mode: tech
+    frame: rule
+    seconds: 24
+    claims: [C30, C31]
+    chapter: "FIG. 3 · DETECTION"
+    head: "Watch the organiser's browser fetch the file"
+    fields:
+      - ["cs-method", "GET"]
+      - ["cs-uri-stem|re", "/media/.../resources/*.(js|mjs|html?|xhtml|svg|xml)"]
+      - ["sc-status", "200"]
+    proof: [["exploit run", "fires", attack], ["normal proposal", "silent", defend]]
+    note: "false positive: real HTML slides; check the file"
+    assets: [catch/rule.yml]
+
+  - id: S15
+    beat: fix
+    mode: story
+    frame: patch-arrives
+    seconds: 5
+    claims: [C11]
+    chapter: FIX
+    head: "Here comes the patch"
+
+  - id: S16
+    beat: fix
+    mode: tech
+    frame: diff
+    seconds: 18
+    claims: [C14, C15, C17]
+    chapter: "FIG. 4 · FIX"
+    head: "One option, one allow-list"
+    diff: |
+      - return DOMPurify.sanitize(rendered)
+      + return DOMPurify.sanitize(rendered, { ALLOW_DATA_ATTR: false })
+      + const purifyOptions = { ALLOW_DATA_ATTR: false }
+      + FILE_EXTENSIONS = extensions_from_types(DOCUMENT_UPLOAD_TYPES)
+
+  - id: S17
+    beat: fix
+    mode: tech
+    frame: checklist
+    seconds: 22
+    claims: [C11, C20, C21, C22]
+    chapter: "FIX · WHAT TO DO"
+    head: "Upgrade, then harden /media/ anyway"
+    items:
+      - "Upgrade to pretalx 2026.2.0 or later"
+      - "Serve /media/ as attachments (Content-Disposition: attachment)"
+      - "Add X-Content-Type-Options: nosniff"
+      - "Best: one fixed, non-executable Content-Type for /media/"
+
+  - id: S18
+    beat: limits
+    mode: tech
+    frame: split
+    seconds: 18
+    claims: [C8, C12, C15, C21, C23, C24]
+    chapter: LIMITS
+    head: "What we proved, and what we didn't"
+    left: {label: "Lab-tested", items: ["Speaker to organiser, abstract field", "Resources upload", "Fix on 2026.2.0"]}
+    right: {label: "Not tested", items: ["Organiser to organiser issues", "Public schedule", "Hardened reverse proxy"]}
+    caption: "GitHub: HIGH · CWE-79 · CWE-434 · reported by Aikido Security"
+
+  - id: S19
+    beat: take
+    mode: story
+    frame: take
+    seconds: 25
+    claims: [C3, C6]
+    chapter: MY TAKE
+    head: "The bug lives between two defaults"
+
+  # ---- Short 1 (9:16) ----
+  - id: SH1-1
+    short: 1
+    aspect: "9:16"
+    beat: hook
+    mode: story
+    frame: desk
+    seconds: 10
+    claims: [C25, C26]
+    chapter: "pretalx"
+    head: "Nobody clicked\nPreview"
+    caption: "A speaker's script still ran."
+    props: {note: in-stack, screen: attack, analyst: tired, attacker: false}
+
+  - id: SH1-3
+    short: 1
+    aspect: "9:16"
+    beat: root-cause
+    mode: tech
+    frame: chain
+    seconds: 15
+    claims: [C4, C5, C6]
+    chapter: "HOW"
+    head: "Two chains meet"
+    lit: [a1, a2, a3, b1, b2, b3, out]
+    gap: out
+    gap_text: "script runs"

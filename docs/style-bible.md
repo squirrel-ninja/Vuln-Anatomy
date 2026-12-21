@@ -2,7 +2,8 @@
 
 Read this before any creative, script or animation work.
 **Status:** art direction chosen by the user on 2026-12-21: a mix of Forensic Blueprint and Night Shift,
-picked per scene. Cast launches as unnamed roles (user decision, 2026-12-21). The motif table is still a draft.
+picked per scene. Cast launches as unnamed roles (user decision, 2026-12-21). Motif table approved by the user
+on 2026-12-21.
 
 Reference renders: `docs/style-boards/` · code: `animation/mix.py` (house style), `animation/style_boards.py`
 (the three original candidates, kept for reference).
@@ -50,8 +51,8 @@ Every scene in `scenes.yaml` declares `mode: story` or `mode: tech`.
 ### Type
 - Code is always monospace text, never a screenshot, never smaller than 18 px at 1080p.
 - Real identifiers only, from the brief or our lab. Shorten paths with `...`; never invent code.
-- Inter and JetBrains Mono must be vendored into `animation/assets/fonts/` before the CI render workflow
-  (IBM Plex Serif is already there from the candidate round).
+- Inter, Inter Display and JetBrains Mono are vendored in `animation/assets/fonts/` (SIL OFL, licences
+  alongside) and registered by `animation/render.py`, so every machine renders the same type.
 
 ### Colour meaning
 - Orange = attacker path, teal = defender. A colour-blind safe pair; meaning is also carried by labels and
@@ -129,7 +130,7 @@ Not automatable, so these rules are kept by the people:
 - At Checkpoint B the user sees the new contact sheet **next to the previous episode's**, and rejects it if
   the two could be swapped.
 
-## Per-bug-class motifs (draft, awaiting approval)
+## Per-bug-class motifs (approved by the user, 2026-12-21)
 Three story-mode variants per class so repeats rotate (the motif rule blocks reuse within 3 episodes).
 Tech-mode layouts follow the bug and are listed once.
 | Bug class | Story motif A | Story motif B | Story motif C | Tech-mode layout |
@@ -142,4 +143,4 @@ Tech-mode layouts follow the bug and are listed once.
 | Deserialisation | a flat-pack box that builds itself into something else | a "harmless" toy that unfolds into a crowbar | a sealed envelope that rewrites its own address | object graph assembling into a gadget chain |
 
 ## Open decisions for the user
-1. Motif table: approve or change the three variants per bug class.
+None right now.

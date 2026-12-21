@@ -129,6 +129,14 @@ claims:
     text: "Lab, 2026.1.2: with the gadget alone (no upload), htmx still swapped an attacker-chosen page into the DOM (the page title changed); without the .js, no script ran."
     source: lab-run.txt
     quote: "[organiser] opened /orga/event/labcon/submissions/XSSLAB/ title=\"LabCon :: pretalx\""
+  - id: C30
+    text: "Lab, 2026.1.2: when the script ran, the organiser's browser fetched the uploaded .html and .js from /media/; the detection rule watches for exactly these requests."
+    source: lab-run.txt
+    quote: "[organiser] media requests: [\"/media/labcon/submissions/XSSLAB/resources/slid_Q0WjMCQ.html\",\"/media/labcon/submissions/XSSLAB/resources/slides_7C86YCu.js\"]"
+  - id: C31
+    text: "Lab: a benign proposal with PDF, PNG, TXT and CSV resources ran no script on either version."
+    source: lab-run.txt
+    quote: "[organiser] opened /orga/event/labcon/submissions/BENIGN/ title=\"Benign talk :: LabCon :: pretalx\""
 
 root_cause: >
   Two separately reasonable decisions combined into one bug. The Markdown preview trusted DOMPurify's

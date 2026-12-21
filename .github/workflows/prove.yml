@@ -28,6 +28,8 @@ jobs:
           done
       - name: Test the quality gates (anti-template checks)
         run: python -m tests.test_novelty
+      - name: Render keyframes (checks every scenes.yaml still builds)
+        run: for s in packs/*/scenes.yaml; do if [ -f "$s" ]; then python -m animation.render "$s"; fi; done
       - name: Lint packs (quotes, policy, slop)
         run: for p in packs/*/; do if [ -f "$p/brief.yaml" ]; then python -m pipeline.lint "$p"; fi; done
       - name: Run labs (build, attack, capture)

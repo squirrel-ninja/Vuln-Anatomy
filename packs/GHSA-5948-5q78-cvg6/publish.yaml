@@ -1,0 +1,6 @@
+title: "pretalx XSS explained: the talk proposal that ran code before anyone clicked Preview"
+description: |
+  How GHSA-5948-5q78-cvg6 in pretalx works, how to detect it in your web logs, and how to fix it.
+  A speaker's proposal could run JavaScript in an organiser's browser through a sanitiser gap and an
+  uploaded file. Fixed in 2026.2.0. Everything shown runs in a local lab against our own containers.
+  Lab, Sigma rule and patch guide: see the Purple Pack in the repository.

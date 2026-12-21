@@ -7,6 +7,14 @@ Educational CVE explainers + a "CVE Purple Pack" per vulnerability, for attacker
 and compliance teams. Open-source ecosystems only (Go, Java/Maven, Python/PyPI first).
 Public, disclosed, patched vulnerabilities. Labs attack only their own containers.
 
+## Setup (any fresh session or machine)
+`bash scripts/setup.sh` installs the system libraries (pango, cairo, ffmpeg) if missing and builds `.venv` from
+`requirements.lock` (exact versions; `requirements.txt` holds the direct pins). It is idempotent and fast on a
+re-run. In Claude Code cloud sessions the SessionStart hook in `.claude/settings.json` runs it automatically.
+Use `.venv/bin/python -m ...` for every command below. Sources under `packs/*/sources/patch-*.diff` are not
+committed: run `python -m pipeline.research <GHSA-ID>` before linting a pack. After changing dependencies:
+`.venv/bin/pip freeze --exclude-editable > requirements.lock`.
+
 ## Pipeline stages (one pack = `packs/<ID>/`, where ID is the CVE ID, or the GHSA ID if no CVE exists)
 1. `intake`: `python -m pipeline.intake` lists scored candidates. Humans pick (label `go`).
 2. `research`: `python -m pipeline.research <GHSA-ID>` caches the advisory, references and patch diffs into
@@ -18,7 +26,10 @@ Public, disclosed, patched vulnerabilities. Labs attack only their own container
 6. `govern`: `packs/<ID>/govern/` from `govern/frameworks.yaml` (reference IDs; never restate rules ad hoc).
 7. `creative`: concepts → `packs/<ID>/creative/concept.md` (picked by the user).
 8. `script` + `scenes`: `packs/<ID>/script.md`, `shorts/*.md`, `scenes.yaml`.
-9. `render`: `python -m animation.render packs/<ID>/scenes.yaml` → keyframes, then full render.
+9. `render`: `python -m animation.render packs/<ID>/scenes.yaml` → `render/keyframes/*.png` (main, 16:9),
+   `render/shorts/*.png` (9:16) and `render/contact-sheet.png` for Checkpoint B; then the full render.
+   Each scene names a `frame` builder in `animation/render.py`; a new bug shape gets a new builder.
+   Keyframes are committed: `pipeline.novelty` compares them with later episodes.
 10. `lint`: `python -m pipeline.lint packs/<ID>` must pass before opening/updating a PR.
 Every stage appends timing and pass/fail to `runs/<run-id>/metrics.json` via `pipeline.metrics`.
 
