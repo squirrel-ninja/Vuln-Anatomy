@@ -6,12 +6,11 @@ services:
     networks: [lab]
   pretalx-vulnerable:
     build: {context: ., args: {PY: "3.12", VERSION: "2026.1.2"}}
-    environment: {LAB_URL: "http://pretalx-vulnerable:8000", LAB_REDIS_DB: "0"}
-    depends_on: [redis]
+    environment: {LAB_URL: "http://pretalx-vulnerable:8000"}
     networks: [lab]
   pretalx-patched:
     build: {context: ., args: {PY: "3.13", VERSION: "2026.2.0"}}
-    environment: {LAB_URL: "http://pretalx-patched:8000", LAB_REDIS_DB: "1"}
+    environment: {LAB_URL: "http://pretalx-patched:8000", LAB_REDIS_DB: "0"}
     depends_on: [redis]
     networks: [lab]
   attacker:
