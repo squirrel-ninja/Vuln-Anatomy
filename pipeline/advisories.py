@@ -33,7 +33,9 @@ def sync(since: date, until: date | None = None) -> Path:
         subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
                         REPO_URL, str(CACHE)], check=True)
     else:
-        subprocess.run(["git", "-C", str(CACHE), "pull", "-q", "--depth", "1"], check=True)
+        # The upstream repo is rebuilt daily, so fetch the newest snapshot and reset to it (never merge).
+        subprocess.run(["git", "-C", str(CACHE), "fetch", "-q", "--depth", "1", "origin", "main"], check=True)
+        subprocess.run(["git", "-C", str(CACHE), "reset", "-q", "--hard", "FETCH_HEAD"], check=True)
     subprocess.run(["git", "-C", str(CACHE), "sparse-checkout", "set", *paths], check=True)
     return CACHE
 
