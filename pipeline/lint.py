@@ -37,6 +37,13 @@ POLICY_BANNED = [
 REQUIRED_CHAPTERS = ["root cause", "detection", "fix"]
 
 
+def _index_entry(pack: Path, name: str) -> dict | None:
+    idx = pack / "sources" / "index.yaml"
+    if not idx.is_file():
+        return None
+    return next((s for s in yaml.safe_load(idx.read_text()).get("sources", []) if s.get("file") == name), None)
+
+
 class Report:
     def __init__(self):
         self.errors, self.warnings = [], []
@@ -69,7 +76,12 @@ def check_brief(pack: Path, r: Report) -> dict:
         seen.add(cid)
         src = pack / "sources" / c.get("source", "")
         if not src.is_file():
-            r.err("brief", f"{cid}: source file '{c.get('source')}' not found (run pipeline.research)")
+            entry = _index_entry(pack, c.get("source", ""))
+            if entry and str(entry.get("status", "")).startswith("failed") and entry.get("last_ok"):
+                r.warn("brief", f"{cid}: source '{c['source']}' unavailable in this run ({entry['status']}); "
+                                f"quote last verified against a copy fetched {entry['last_ok']}")
+            else:
+                r.err("brief", f"{cid}: source file '{c.get('source')}' not found (run pipeline.research)")
             continue
         if norm(c.get("quote", "")) not in norm(src.read_text(errors="replace")):
             r.err("brief", f"{cid}: quote not found verbatim in {c['source']}: \"{c.get('quote','')[:80]}\"")

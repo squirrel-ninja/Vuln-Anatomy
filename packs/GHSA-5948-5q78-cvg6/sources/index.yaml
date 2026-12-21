@@ -27,11 +27,13 @@ sources:
   status: ok
   fetched: '2026-12-21T05:57:29+00:00'
   kind: advisory
+  last_ok: '2026-12-21T05:57:29+00:00'
 - file: advisory.md
   url: https://github.com/advisories/GHSA-5948-5q78-cvg6
   status: ok
   fetched: '2026-12-21T05:57:29+00:00'
   kind: advisory
+  last_ok: '2026-12-21T05:57:29+00:00'
 - file: null
   url: https://github.com/pretalx/pretalx/security/advisories/GHSA-5948-5q78-cvg6
   status: covered-by-advisory-or-repo-root
@@ -42,16 +44,19 @@ sources:
   status: ok
   fetched: '2026-12-21T05:57:29+00:00'
   kind: patch
+  last_ok: '2026-12-21T05:57:29+00:00'
 - file: patch-828d31a6f99c.diff
   url: https://github.com/pretalx/pretalx/commit/828d31a6f99c2060f17e47d5d2cc219938f00ac1
   status: ok
   fetched: '2026-12-21T05:57:29+00:00'
   kind: patch
+  last_ok: '2026-12-21T05:57:29+00:00'
 - file: patch-87e23ae61118.diff
   url: https://github.com/pretalx/pretalx/commit/87e23ae61118a46b6d302ba36a9e695907238b60
   status: ok
   fetched: '2026-12-21T05:57:29+00:00'
   kind: patch
+  last_ok: '2026-12-21T05:57:29+00:00'
 - file: null
   url: https://github.com/pretalx/pretalx
   status: covered-by-advisory-or-repo-root

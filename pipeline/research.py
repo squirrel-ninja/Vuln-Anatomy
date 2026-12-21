@@ -130,6 +130,14 @@ def main() -> None:
                 index.append({"file": f, "url": url, "status": fetch_text(url, src / f), "fetched": now,
                               "kind": "ref"})
         index += enrich(adv.cve, src, now)
+        # keep the last successful fetch date, so a source that a site later blocks (e.g. HTTP 403 to CI runners)
+        # stays traceable: lint downgrades it to a warning only if it was fetched and verified before
+        old = yaml.safe_load((src / "index.yaml").read_text())["sources"] if (src / "index.yaml").is_file() else []
+        last_ok = {o["file"]: o.get("last_ok") or (o["fetched"] if o["status"] == "ok" else None)
+                   for o in old if o.get("file")}
+        for s_ in index:
+            if s_.get("file"):
+                s_["last_ok"] = s_["fetched"] if s_["status"] == "ok" else last_ok.get(s_["file"])
         meta = {"id": adv.id, "pack_id": adv.pack_id, "cve": adv.cve, "published": adv.published,
                 "severity": adv.severity, "cwes": adv.cwes, "packages": adv.packages,
                 "affected": adv.raw.get("affected", []), "severity_vectors": adv.raw.get("severity", [])}
